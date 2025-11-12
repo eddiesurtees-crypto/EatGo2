@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EatGo - Dine. Split. Pay. Earn.</title>
+    <meta name="description" content="EatGo is the seamless dining, bill-splitting, payment & loyalty app for modern restaurants and diners. No QR codes, no friction.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons (Lucide) -->
+    <script src="https://unpkg.com/lucide-react@latest/dist/umd/lucide.min.js"></script>
+
+    <style type="text/tailwindcss">
+        @layer base {
+            html {
+                font-family: 'Inter', sans-serif;
+            }
+            h1, h2, h3, h4, h5, h6 {
+                @apply font-bold tracking-tight;
+            }
+            h1 { @apply text-4xl sm:text-5xl lg:text-6xl; }
+            h2 { @apply text-3xl sm:text-4xl; }
+            h3 { @apply text-2xl sm:text-3xl; }
+            h4 { @apply text-xl; }
+            p, li, a { @apply text-brand-slate; }
+        }
+        
+        @layer components {
+            .btn {
+                @apply inline-block px-6 py-3 rounded-lg font-semibold text-center transition-all duration-200 shadow-sm disabled:opacity-50;
+            }
+            .btn-primary {
+                @apply bg-brand-coral text-white hover:bg-opacity-90 transform hover:-translate-y-px;
+            }
+            .btn-secondary {
+                @apply bg-brand-charcoal text-white hover:bg-opacity-90 transform hover:-translate-y-px;
+            }
+            .btn-ghost {
+                @apply bg-transparent text-brand-charcoal ring-1 ring-inset ring-brand-charcoal hover:bg-brand-charcoal hover:text-white;
+            }
+            .btn-ghost-white {
+                @apply bg-transparent text-white ring-1 ring-inset ring-white hover:bg-white hover:text-brand-charcoal;
+            }
+            
+            /* Page transition */
+            .page-content {
+                animation: fadeIn 0.3s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            
+            /* Accordion */
+            .accordion-content {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease-out;
+            }
+            .accordion-item.open .accordion-content {
+                max-height: 1000px; /* arbitrary large value */
+                transition: max-height 0.5s ease-in;
+            }
+            .accordion-item.open .accordion-icon {
+                transform: rotate(180deg);
+            }
+        }
+        
+        @layer utilities {
+            /* Custom Scrollbar */
+            ::-webkit-scrollbar {
+                width: 8px;
+            }
+            ::-webkit-scrollbar-track {
+                background: #f1f1f1;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: #c1c1c1;
+                border-radius: 10px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: #a8a8a8;
+            }
+        }
+    </style>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand-charcoal': '#2D3748', // Dark grey/slate
+                        'brand-coral': '#FF6347', // Tomato/Warm Coral
+                        'brand-green': '#38A169', // Leaf Green
+                        'brand-offwhite': '#F7FAFC',
+                        'brand-slate': '#4A5568', // Body text
+                        'brand-silver': '#E2E8F0', // Borders / light bg
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-white text-brand-charcoal antialiased">
+
+    <!-- 
+      Global Header 
+    -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-brand-silver">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main Navigation">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#" class="flex-shrink-0 flex items-center" data-navlink="home" aria-label="EatGo Homepage">
+                    <span class="text-3xl font-extrabold text-brand-charcoal">EatGo</span>
+                    <!-- Placeholder for plate-and-tick motif in 'o' -->
+                </a>
+                
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex md:items-center md:space-x-6 lg:space-x-8">
+                    <a href="#" data-navlink="home" class="nav-link font-medium text-brand-slate hover:text-brand-coral transition-colors">Home</a>
+                    
+                    <div class="relative group">
+                        <button type="button" class="nav-link font-medium text-brand-slate hover:text-brand-coral transition-colors inline-flex items-center group">
+                            <span>For Venues</span>
+                            <svg class="ml-1 h-5 w-5 text-gray-400 group-hover:text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                        </button>
+                        <div class="absolute z-10 -ml-4 mt-3 transform px-2 w-screen max-w-xs sm:px-0 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                            <div class="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 overflow-hidden">
+                                <div class="relative grid gap-6 bg-white px-5 py-6 sm:gap-8 sm:p-8">
+                                    <a href="#" data-navlink="restaurants" class="-m-3 p-3 flex items-start rounded-lg hover:bg-gray-50"><p class="text-base font-medium text-brand-charcoal">For Restaurants</p></a>
+                                    <a href="#" data-navlink="how-it-works" class="-m-3 p-3 flex items-start rounded-lg hover:bg-gray-50"><p class="text-base font-medium text-brand-charcoal">How It Works</p></a>
+                                    <a href="#" data-navlink="features" class="-m-3 p-3 flex items-start rounded-lg hover:bg-gray-50"><p class="text-base font-medium text-brand-charcoal">Features</p></a>
+                                    <a href="#" data-navlink="pricing" class="-m-3 p-3 flex items-start rounded-lg hover:bg-gray-50"><p class="text-base font-medium text-brand-charcoal">Pricing</p></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#" data-navlink="diners" class="nav-link font-medium text-brand-slate hover:text-brand-coral transition-colors">For Diners</a>
+                    <a href="#" data-navlink="partners" class="nav-link font-medium text-brand-slate hover:text-brand-coral transition-colors">Partners</a>
+
+                    <div class="relative group">
+                        <button type="button" class="nav-link font-medium text-brand-slate hover:text-brand-coral transition-colors inline-flex items-center group">
+                            <span>Company</span>
+                            <svg class="ml-1 h-5 w-5 text-gray-400 group-hover:text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                        </button>
+                        <div class="absolute z-10 -ml-4 mt-3 transform px-2 w-screen max-w-xs sm:px-0 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                            <div class="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 overflow-hidden">
+                                <div class="relative grid gap-6 bg-white px-5 py-6 sm:gap-8 sm:p-8">
+                                    <a href="#" data-navlink="about" class="-m-3 p-3 flex items-start rounded-lg hover:bg-gray-50"><p class="text-base font-medium text-brand-charcoal">About & Vision</p></a>
+                                    <a href="#" data-navlink="technology" class="-m-3 p-3 flex items-start rounded-lg hover:bg-gray-50"><p class="text-base font-medium text-brand-charcoal">Technology</p></a>
+                                    <a href="#" data-navlink="resources" class="-m-3 p-3 flex items-start rounded-lg hover:bg-gray-50"><p class="text-base font-medium text-brand-charcoal">Resources</p></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Desktop CTAs -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="#" data-navlink="contact" class="btn btn-ghost">Get a Demo</a>
+                    <a href="#" data-navlink="diners" class="btn btn-primary">Join Waitlist</a>
+                </div>
+                
+                <!-- Mobile Nav Button -->
+                <div class="md:hidden">
+                    <button type="button" id="mobile-nav-toggle" class="inline-flex items-center justify-center p-2 rounded-md text-brand-slate hover:text-brand-charcoal hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-coral" aria-expanded="false" aria-controls="mobile-menu">
+                        <span class="sr-only">Open main menu</span>
+                        <svg class="block h-6 w-6" id="icon-open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                        <svg class="hidden h-6 w-6" id="icon-close" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="md:hidden fixed top-0 right-0 h-full w-72 bg-white shadow-xl z-50 p-6 space-y-4 overflow-y-auto transform translate-x-full transition-transform duration-300 ease-in-out">
+                <div class="flex justify-between items-center">
+                    <span class="text-2xl font-extrabold text-brand-charcoal">EatGo</span>
+                    <button type="button" id="mobile-nav-close" class="p-2 rounded-md text-brand-slate hover:text-brand-charcoal">
+                        <span class="sr-only">Close menu</span>
+                        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+                <nav class="flex flex-col space-y-2">
+                    <a href="#" data-navlink="home" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-charcoal hover:bg-gray-50">Home</a>
+                    
+                    <a href="#" data-navlink="restaurants" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-charcoal hover:bg-gray-50">For Restaurants</a>
+                    <a href="#" data-navlink="how-it-works" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-charcoal hover:bg-gray-50">How It Works</a>
+                    <a href="#" data-navlink="features" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-charcoal hover:bg-gray-50">Features</a>
+                    <a href="#" data-navlink="pricing" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-charcoal hover:bg-gray-50">Pricing</a>
+
+                    <a href="#" data-navlink="diners" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-charcoal hover:bg-gray-50">For Diners</a>
+                    <a href="#" data-navlink="partners" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-charcoal hover:bg-gray-50">Partners</a>
+                    <a href="#" data-navlink="about" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-charcoal hover:bg-gray-50">About & Vision</a>
+                    <a href="#" data-navlink="technology" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-charcoal hover:bg-gray-50">Technology</a>
+                    <a href="#" data-navlink="resources" class="mobile-nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-charcoal hover:bg-gray-50">Resources</a>
+                    
+                    <div class="pt-4 space-y-2">
+                        <a href="#" data-navlink="contact" class="btn btn-primary w-full">Get a Demo</a>
+                        <a href="#" data-navlink="diners" class="btn btn-ghost w-full">Join Waitlist</a>
+                    </div>
+                </nav>
+            </div>
+            <!-- Mobile Menu Overlay -->
+            <div id="mobile-menu-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden md:hidden"></div>
+        </nav>
+    </header>
+
+    <!-- 
+      Main Content Area
+      All "pages" are <section> elements. JS will hide/show them.
+    -->
+    <main>
+
+        <!-- 
+          ==================================================
+          Page: Home (3.1)
+          ==================================================
+        -->
+        <section id="page-home" class="page-content" data-page="home">
+            <!-- Hero -->
+            <div class="bg-brand-offwhite">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32 text-center">
+                    <h1 class="text-brand-charcoal">
+                        Dine. Split. Pay. Earn.
+                    </h1>
+                    <p class="mt-6 text-xl md:text-2xl text-brand-slate max-w-3xl mx-auto">
+                        The app that syncs to the restaurant’s till so you can see your live bill, split with friends, pay instantly, tip, and earn points — <span class="font-semibold">without QR codes or clunky waits.</span>
+                    </p>
+                    <div class="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4">
+                        <a href="#" data-navlink="contact" class="btn btn-primary btn-lg w-full sm:w-auto">Get a Demo</a>
+                        <a href="#" data-navlink="diners" class="btn btn-ghost btn-lg w-full sm:w-auto">Join Waitlist (Diners)</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Trust Strip -->
+            <div class="bg-white py-6">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <p class="text-sm font-semibold text-gray-500 uppercase tracking-wider">
+                        Works with modern POS. Natively.
+                    </p>
+                    <div class="mt-4 flex justify-center items-center gap-x-8 gap-y-4 flex-wrap">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-lg text-brand-slate">Lightspeed</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-lg text-brand-slate">Square</span>
+                            <span class="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full font-medium">Roadmap</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-lg text-brand-slate">Zonal</span>
+                            <span class="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full font-medium">Roadmap</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-lg text-brand-slate">EPOS Now</span>
+                            <span class="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full font-medium">Roadmap</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-lg text-brand-slate">Toast</span>
+                            <span class="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full font-medium">Roadmap</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Three Value Pillars -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-3xl mx-auto">
+                        <h2 class="text-brand-charcoal">A truly seamless experience.</h2>
+                        <p class="mt-4 text-lg text-brand-slate">
+                            We got rid of the QR code. EatGo connects directly to the till for a dining experience that feels like magic, not a marketing gimmick.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-16 grid md:grid-cols-3 gap-8">
+                        <!-- Pillar 1: Seamless -->
+                        <div class="bg-brand-offwhite rounded-lg p-8 shadow-sm">
+                            <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-brand-coral/10 text-brand-coral">
+                                <i data-lucide="zap"></i>
+                            </div>
+                            <h3 class="mt-6 text-xl font-bold">Seamless Connection</h3>
+                            <p class="mt-3 text-base text-brand-slate">
+                                No codes to scan. No NFC to tap. Guests simply select their table in the app. Your staff tap "Accept" on the till. The check is now live and in sync.
+                            </p>
+                        </div>
+                        <!-- Pillar 2: Control -->
+                        <div class="bg-brand-offwhite rounded-lg p-8 shadow-sm">
+                            <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-brand-coral/10 text-brand-coral">
+                                <i data-lucide="users"></i>
+                            </div>
+                            <h3 class="mt-6 text-xl font-bold">Total Control</h3>
+                            <p class="mt-3 text-base text-brand-slate">
+                                Guests see the live, itemised bill. They split by item or percentage, tip, and pay instantly. No more "Can we split this four ways?" at a busy till.
+                            </p>
+                        </div>
+                        <!-- Pillar 3: Growth -->
+                        <div class="bg-brand-offwhite rounded-lg p-8 shadow-sm">
+                            <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-brand-coral/10 text-brand-coral">
+                                <i data-lucide="trending-up"></i>
+                            </div>
+                            <h3 class="mt-6 text-xl font-bold">Measurable Growth</h3>
+                            <p class="mt-3 text-base text-brand-slate">
+                                Faster payments mean faster table turns. Built-in loyalty and vouchers bring guests back. And "Rate My Water™" gives you the private feedback you need to improve.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Highlights -->
+            <div class="py-20 bg-brand-charcoal text-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-3xl mx-auto">
+                        <h2 class="text-white">Everything you need. Nothing you don't.</h2>
+                        <p class="mt-4 text-lg text-gray-300">
+                            EatGo is a complete guest experience platform, from the moment they sit down to the moment they book again.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="p-6 rounded-lg bg-gray-700/50">
+                            <h4 class="text-white">Live Bill</h4>
+                            <p class="mt-2 text-gray-300">Guests see every item, modifier, and discount appear on their phone in real-time as your staff add it to the till.</p>
+                        </div>
+                        <div class="p-6 rounded-lg bg-gray-700/50">
+                            <h4 class="text-white">Smart Split</h4>
+                            <p class="mt-2 text-gray-300">Split evenly, by percentage, or by selecting items. Service charge is automatically and fairly divided.</p>
+                        </div>
+                        <div class="p-6 rounded-lg bg-gray-700/50">
+                            <h4 class="text-white">Loyalty & Vouchers</h4>
+                            <p class="mt-2 text-gray-300">Earn 1 point per £1 spent, automatically. Guests can redeem points or send gift vouchers to friends, all within the app.</p>
+                        </div>
+                        <div class="p-6 rounded-lg bg-gray-700/50">
+                            <h4 class="text-white">Meal History & Receipts</h4>
+                            <p class="mt-2 text-gray-300">Every meal, every receipt, every favourite dish, all in one place. Perfect for expense claims and remembering that great wine.</p>
+                        </div>
+                        <div class="p-6 rounded-lg bg-gray-700/50">
+                            <h4 class="text-white">Rate My Water™</h4>
+                            <p class="mt-2 text-gray-300">Private, one-tap feedback on the essentials: water, wait-time, food temp. No public reviews, just actionable insights for your team.</p>
+                        </div>
+                        <div class="p-6 rounded-lg bg-gray-700/50">
+                            <h4 class="text-white">Real-Time Analytics</h4>
+                            <p class="mt-2 text-gray-300">See your top dishes, peak hours, split-bill ratios, and guest sentiment from your GM dashboard.</p>
+                        </div>
+                    </div>
+                    <div class="text-center mt-12">
+                        <a href="#" data-navlink="features" class="btn btn-ghost-white">Explore All Features</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Restaurant ROI Blurb -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid md:grid-cols-2 gap-12 items-center">
+                        <div>
+                            <h2 class="text-brand-charcoal">Unlock efficiency. Increase revenue.</h2>
+                            <p class="mt-4 text-lg text-brand-slate">
+                                EatGo does more than just process payments. It gives time back to your front-of-house team, turns tables faster, and drives repeat business through loyalty.
+                            </p>
+                            <p class="mt-4 text-lg text-brand-slate">
+                                By saving just 6-8 minutes per table on bill presentation, splitting, and payment, you unlock hours of staff time and can often fit an entire extra seating per night.
+                            </p>
+                            <div class="mt-8">
+                                <a href="#" data-navlink="restaurants" class="btn btn-secondary">See ROI for Restaurants</a>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-brand-offwhite rounded-lg p-8 shadow-sm border border-brand-silver">
+                            <h4 class="text-brand-charcoal">Example: The Neighbourhood Bistro</h4>
+                            <p class="mt-3 text-brand-slate">A simple, text-based calculation of your potential return.</p>
+                            <ul class="mt-6 space-y-4 text-brand-slate">
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="users"></i></span>
+                                    <span class="ml-3"><span class="font-semibold">120 covers</span> per night</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="clock"></i></span>
+                                    <span class="ml-3"><span class="font-semibold">Save 6 minutes</span> per table (avg. 30 tables)</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="unlock"></i></span>
+                                    <span class="ml-3"><span class="font-semibold">= +3 hours</span> of FOH time unlocked per night</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="trending-up"></i></span>
+                                    <span class="ml-3"><span class="font-semibold">+1-2 extra tables</span> turned on peak nights</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="refresh-cw"></i></span>
+                                    <span class="ml-3"><span class="font-semibold">+15% guest return rate</span> via loyalty points</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonials -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-center text-brand-charcoal">Trusted by modern hospitality leaders</h2>
+                    <div class="mt-16 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <blockquote class="p-8 bg-white rounded-lg shadow-sm">
+                            <p class="text-lg text-brand-slate">"EatGo completely removed the most awkward part of the meal. Our staff are less stressed, guests leave happier, and we're turning tables 15% faster on Friday nights. It's a non-negotiable part of our service now."</p>
+                            <footer class="mt-6">
+                                <p class="font-bold text-brand-charcoal">Alex Cohen</p>
+                                <p class="text-sm text-brand-coral">GM, The Harrogate Grill</p>
+                            </footer>
+                        </blockquote>
+                        <blockquote class="p-8 bg-white rounded-lg shadow-sm">
+                            <p class="text-lg text-brand-slate">"We chose EatGo because it *doesn't* use QR codes. It feels premium. Our guests love seeing the live bill, and the private 'Rate My Water' feedback is more useful than a dozen public reviews."</p>
+                            <footer class="mt-6">
+                                <p class="font-bold text-brand-charcoal">Maria Rodriguez</p>
+                                <p class="text-sm text-brand-coral">Owner, Bistro Nova</p>
+                            </footer>
+                        </blockquote>
+                        <blockquote class="p-8 bg-white rounded-lg shadow-sm">
+                            <p class="text-lg text-brand-slate">"The split-bill function is genius. No more maths at the till, no more 'who had what'. It just works. The loyalty programme runs itself and genuinely brings people back."</p>
+                            <footer class="mt-6">
+                                <p class="font-bold text-brand-charcoal">Sam Patel</p>
+                                <p class="text-sm text-brand-coral">Ops Director, Canal Street Taproom</p>
+                            </footer>
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Closing CTA Banner -->
+            <div class="bg-brand-coral">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+                    <div class="text-center">
+                        <h2 class="text-white">Upgrade your guest experience.</h2>
+                        <p class="mt-4 text-xl text-white max-w-2xl mx-auto">
+                            Stop wasting time with card machines and split-bill maths. Book a 20-minute demo to see how EatGo can transform your front-of-house.
+                        </p>
+                        <div class="mt-8">
+                            <a href="#" data-navlink="contact" class="btn btn-ghost-white btn-lg">Book a 20-Minute Demo</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 
+          ==================================================
+          Page: How It Works (3.2)
+          ==================================================
+        -->
+        <section id="page-how-it-works" class="page-content hidden" data-page="how-it-works">
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h2 class="text-brand-charcoal">The "No-QR" Table-Select Flow</h2>
+                    <p class="mt-4 text-xl text-brand-slate">
+                        EatGo is built on a simple, secure handshake between the diner's app and your restaurant's till. It’s seamless, fast, and feels like magic.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid lg:grid-cols-2 gap-16 items-start">
+                        
+                        <!-- For Diners -->
+                        <div>
+                            <span class="text-sm font-semibold uppercase tracking-wider text-brand-coral">For Diners</span>
+                            <h3 class="mt-2 text-brand-charcoal">Your meal, on your terms.</h3>
+                            
+                            <div class="mt-8 space-y-8 relative before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:bg-brand-silver before:hidden sm:before:block">
+                                <!-- Step 1 -->
+                                <div class="relative flex items-start">
+                                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-coral text-white flex items-center justify-center font-bold ring-8 ring-white">1</div>
+                                    <div class="ml-6">
+                                        <h4 class="font-bold text-brand-charcoal">Connect to Your Table</h4>
+                                        <p class="mt-2 text-brand-slate">When you're seated, open the EatGo app. You'll see a list or map of tables for the restaurant. Simply tap yours ("Table 12").</p>
+                                    </div>
+                                </div>
+                                <!-- Step 2 -->
+                                <div class="relative flex items-start">
+                                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-coral text-white flex items-center justify-center font-bold ring-8 ring-white">2</div>
+                                    <div class="ml-6">
+                                        <h4 class="font-bold text-brand-charcoal">Wait for Server to Accept</h4>
+                                        <p class="mt-2 text-brand-slate">A prompt appears on your server's till: "Guest at Table 12 requests to connect via EatGo." They tap "Accept".</p>
+                                    </div>
+                                </div>
+                                <!-- Step 3 -->
+                                <div class="relative flex items-start">
+                                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-coral text-white flex items-center justify-center font-bold ring-8 ring-white">3</div>
+                                    <div class="ml-6">
+                                        <h4 class="font-bold text-brand-charcoal">See Your Live Bill</h4>
+                                        <p class="mt-2 text-brand-slate">That's it. Your check is now live on your phone. Order another round of drinks; you'll see it appear in seconds. Friends at the same table can connect too.</p>
+                                    </div>
+                                </div>
+                                <!-- Step 4 -->
+                                <div class="relative flex items-start">
+                                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-coral text-white flex items-center justify-center font-bold ring-8 ring-white">4</div>
+                                    <div class="ml-6">
+                                        <h4 class="font-bold text-brand-charcoal">Split, Tip & Pay</h4>
+                                        <p class="mt-2 text-brand-slate">When you're ready, split the bill by item or evenly. Add a tip, pay with Apple/Google Pay or card, and simply walk out. Your server sees the check close on their till.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- For Restaurants -->
+                        <div>
+                            <span class="text-sm font-semibold uppercase tracking-wider text-brand-green">For Restaurants</span>
+                            <h3 class="mt-2 text-brand-charcoal">Your workflow, uninterrupted.</h3>
+                            
+                            <div class="mt-8 space-y-8 relative before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:bg-brand-silver before:hidden sm:before:block">
+                                <!-- Step 1 -->
+                                <div class="relative flex items-start">
+                                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-green text-white flex items-center justify-center font-bold ring-8 ring-white">1</div>
+                                    <div class="ml-6">
+                                        <h4 class="font-bold text-brand-charcoal">Receive Connection Prompt</h4>
+                                        <p class="mt-2 text-brand-slate">A guest at Table 12 selects their table in the app. A small, non-intrusive prompt appears on your active POS/till.</p>
+                                        <blockquote class="mt-3 p-3 bg-brand-offwhite border-l-4 border-brand-green text-sm text-brand-slate">
+                                            "Customer at <span class="font-bold">Table 12</span> requests to connect via EatGo. [Accept] / [Decline]"
+                                        </blockquote>
+                                    </div>
+                                </div>
+                                <!-- Step 2 -->
+                                <div class="relative flex items-start">
+                                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-green text-white flex items-center justify-center font-bold ring-8 ring-white">2</div>
+                                    <div class="ml-6">
+                                        <h4 class="font-bold text-brand-charcoal">Tap "Accept"</h4>
+                                        <p class="mt-2 text-brand-slate">Your host or server confirms it's the right table and taps "Accept". The guest is now securely connected to that live check.</p>
+                                    </div>
+                                </div>
+                                <!-- Step 3 -->
+                                <div class="relative flex items-start">
+                                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-green text-white flex items-center justify-center font-bold ring-8 ring-white">3</div>
+                                    <div class="ml-6">
+                                        <h4 class="font-bold text-brand-charcoal">Work as Normal</h4>
+                                        <p class="mt-2 text-brand-slate">Add items, modifiers, comps, and discounts directly on your POS as you always do. Every change is instantly synced to all connected guests on that table.</p>
+                                    </div>
+                                </div>
+                                <!-- Step 4 -->
+                                <div class="relative flex items-start">
+                                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-green text-white flex items-center justify-center font-bold ring-8 ring-white">4</div>
+                                    <div class="ml-6">
+                                        <h4 class="font-bold text-brand-charcoal">Check Closes Automatically</h4>
+                                        <p class="mt-2 text-brand-slate">Guests pay in any order they like (partial or full). Each payment, including tips, is pushed back to the POS. When the balance is £0.00, EatGo closes the check on your till. No card machine needed.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Why No-QR/NFC -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <div class="inline-flex items-center justify-center h-16 w-16 rounded-full bg-brand-coral/10 text-brand-coral">
+                            <i data-lucide="qr-code" class="relative">
+                                <!-- Cross-out line for QR -->
+                                <line x1="0" y1="24" x2="24" y2="0" stroke="currentColor" stroke-width="3" />
+                            </i>
+                        </div>
+                        <h2 class="mt-6 text-brand-charcoal">Why we removed the QR code.</h2>
+                        <p class="mt-4 text-lg text-brand-slate">
+                            QR codes were a temporary fix, but they're not a premium experience. They're slow, clutter your tables, confuse guests ("Is this for the menu? For payment?"), and often link to clunky web pages.
+                        </p>
+                        <p class="mt-4 text-lg text-brand-slate">
+                            NFC taps are better, but still require physical hardware and guest action.
+                        </p>
+                        <p class="mt-6 text-xl font-semibold text-brand-charcoal">
+                            EatGo's Table-Select flow feels "native" to the dining experience. It's an invisible digital layer that just works, authorised by your staff, giving guests control without adding friction or clutter.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Edge Cases -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h2 class="text-brand-charcoal">Built for the chaos of service.</h2>
+                        <p class="mt-4 text-lg text-brand-slate max-w-3xl mx-auto">
+                            We designed EatGo to handle all the common "what ifs" of a busy restaurant.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="p-6 bg-gray-50 rounded-lg">
+                            <h4 class="text-brand-charcoal">Joining mid-meal</h4>
+                            <p class="mt-2 text-brand-slate">A friend arrives late? They can connect to the table at any time and will see the full live bill, including items already paid for by others.</p>
+                        </div>
+                        <div class="p-6 bg-gray-50 rounded-lg">
+                            <h4 class="text-brand-charcoal">Multiple payers</h4>
+                            <p class="mt-2 text-brand-slate">A table of 8 can connect all at once. As one person selects and pays for their items, everyone else sees the remaining balance update in real-time.</p>
+                        </div>
+                        <div class="p-6 bg-gray-50 rounded-lg">
+                            <h4 class="text-brand-charcoal">Comps & Voids</h4>
+                            <p class="mt-2 text-brand-slate">Server comps a starter on the till? It's instantly updated on the guest's bill with a "Comped" tag for full transparency.</p>
+                        </div>
+                        <div class="p-6 bg-gray-50 rounded-lg">
+                            <h4 class="text-brand-charcoal">"Split... then order more"</h4>
+                            <p class="mt-2 text-brand-slate">Someone paid for their main, but the table orders another bottle of wine? No problem. The new item appears on the bill, ready to be claimed by anyone.</p>
+                        </div>
+                        <div class="p-6 bg-gray-50 rounded-lg">
+                            <h4 class="text-brand-charcoal">Service Charge Re-compute</h4>
+                            <p class="mt-2 text-brand-slate">If your service charge is 12.5%, our Smart Split feature automatically divides it fairly based on what each person paid for. No more unfair splitting.</p>
+                        </div>
+                        <div class="p-6 bg-gray-50 rounded-lg">
+                            <h4 class="text-brand-charcoal">Rejected connection</h4>
+                            <p class="mt-2 text-brand-slate">If staff tap "Decline" (e.g., guest selected the wrong table), the app politely informs the guest: "Connection declined. Please check your table number and try again."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+
+        <!-- 
+          ==================================================
+          Page: Features (3.3)
+          ==================================================
+        -->
+        <section id="page-features" class="page-content hidden" data-page="features">
+            <!-- Features Hero -->
+            <div class="py-20 bg-brand-charcoal text-white">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h2 class="text-white">A Complete Toolkit for Modern Dining</h2>
+                    <p class="mt-4 text-xl text-gray-300">
+                        From the second a guest connects to the moment they rebook, every EatGo feature is designed to reduce friction for guests and staff.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Features List -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Sidebar (sticky) -->
+                    <aside class="lg:col-span-1 lg:sticky lg:top-28 lg:self-start">
+                        <h3 class="text-xl font-semibold text-brand-charcoal">All Features</h3>
+                        <nav class="mt-4 flex flex-col space-y-2">
+                            <a href="#feature-live-bill" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Live Bill</a>
+                            <a href="#feature-smart-split" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Smart Split & Item Select</a>
+                            <a href="#feature-instant-pay" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Instant Pay & Tips</a>
+                            <a href="#feature-rate-my-water" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Rate My Water™ Feedback</a>
+                            <a href="#feature-loyalty" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Loyalty & Tiers</a>
+                            <a href="#feature-vouchers" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Universal Vouchers</a>
+                            <a href="#feature-history" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Meal History & Receipts</a>
+                            <a href="#feature-discovery" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Restaurant Discovery</a>
+                            <a href="#feature-analytics" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Real-Time Analytics</a>
+                            <a href="#feature-ops" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Staff Load Reduction</a>
+                        </nav>
+                    </aside>
+                    
+                    <!-- Feature Content -->
+                    <div class="lg:col-span-2 space-y-16">
+                        
+                        <!-- Live Bill -->
+                        <article id="feature-live-bill" class="scroll-mt-24">
+                            <div class="p-8 bg-brand-offwhite rounded-lg shadow-sm">
+                                <h3 class="text-brand-charcoal">Live Bill</h3>
+                                <p class="mt-4 text-lg text-brand-slate">
+                                    This is the core of the EatGo experience. The moment your staff accept the connection, the guest's phone becomes a live, itemised, and transparent view of their check.
+                                </p>
+                                <p class="mt-4 text-brand-slate">
+                                    As your server adds a "Bottle of Malbec" or "2x Fries" to the till, they appear on the app within seconds. Comps, voids, and discounts are clearly marked, eliminating bill confusion and disputes before they happen. Guests feel informed and in control, and your staff don't have to print paper check after paper check.
+                                </p>
+                                <blockquote class="mt-6 p-4 bg-white border-l-4 border-brand-coral rounded-r-md shadow-inner">
+                                    <p class="font-semibold text-brand-charcoal">Screenshot-in-prose: The Live Bill View</p>
+                                    <p class="mt-2 text-sm text-brand-slate">
+                                        The screen shows "Table 12 - Live Bill" at the top, with a "Last updated: 2 seconds ago" timestamp and "Server: Chloe" noted. Below, items are clearly listed:
+                                        <br>• 2x G&T (£18.00)
+                                        <br>• 1x Bottle of Malbec (£32.00)
+                                        <br>• 2x Steak Frites (£44.00)
+                                        <br>• 1x Side Salad (Comped)
+                                        <br>...
+                                        <br>Subtotal: £94.00
+                                        <br>Service (12.5%): £11.75
+                                        <br><span class="font-bold">Total Due: £105.75</span>
+                                    </p>
+                                </blockquote>
+                                <div class="mt-6">
+                                    <h4 class="font-semibold text-brand-charcoal">Feature FAQ</h4>
+                                    <ul class="mt-3 list-disc list-inside text-brand-slate space-y-1">
+                                        <li><strong>How fast is "live"?</strong> Typically 1-3 seconds after the item is saved on the POS.</li>
+                                        <li><strong>What if the server makes a mistake?</strong> When they void the item on the till, it's removed from the app bill instantly.</li>
+                                        <li><strong>Does it show modifiers?</strong> Yes. "Steak Frites (Medium-Rare)" will be displayed clearly.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Smart Split -->
+                        <article id="feature-smart-split" class="scroll-mt-24">
+                            <div class="p-8 bg-brand-offwhite rounded-lg shadow-sm">
+                                <h3 class="text-brand-charcoal">Smart Split & Item Select</h3>
+                                <p class="mt-4 text-lg text-brand-slate">
+                                    The most painful part of group dining, solved. EatGo's "Smart Split" is flexible, fair, and fast. Guests can choose how they want to settle up, and the app does all the maths.
+                                </p>
+                                <p class="mt-4 text-brand-slate">
+                                    A guest can tap to "Select My Items," claim their G&T and Steak, and pay just for their portion. Or, the group can split the total evenly. Our system automatically and fairly divides the service charge and taxes based on each person's share, so the non-drinker isn't subsidising the table's wine.
+                                </p>
+                                <blockquote class="mt-6 p-4 bg-white border-l-4 border-brand-coral rounded-r-md shadow-inner">
+                                    <p class="font-semibold text-brand-charcoal">Screenshot-in-prose: The Split Selector</p>
+                                    <p class="mt-2 text-sm text-brand-slate">
+                                        The bill total of £105.75 is shown. Below are avatars for Alex, Beth, and Chris.
+                                        <br>• Alex taps "Split Evenly" (shows £35.25 each).
+                                        <br>• Beth taps "Select Items." A checklist appears. She taps the G&T and one Steak. Her total updates: "Your share: £34.88" (which is £9 + £22 + 12.5% service on those items).
+                                        <br>• Alex sees the remaining bill update. The app shows "G&T (Paid by Beth)" and "Steak (Paid by Beth)".
+                                    </p>
+                                </blockquote>
+                                <div class="mt-6">
+                                    <h4 class="font-semibold text-brand-charcoal">Feature FAQ</h4>
+                                    <ul class="mt-3 list-disc list-inside text-brand-slate space-y-1">
+                                        <li><strong>What if two people claim one item?</strong> It's first-come, first-served. Once an item is in someone's "basket" to pay, it's locked to prevent double payment.</li>
+                                        <li><strong>How does it handle shared items?</strong> Guests can tap a shared item (e.g., Bottle of Wine) and choose to "Split this item 2 ways" or "Pay 50%".</li>
+                                        <li><strong>Can one person pay for everyone?</strong> Yes. They just leave all items selected and proceed to pay the full amount.</li>
+                                    </ul>
+                                </div>
+                            </article>
+                        
+                        <!-- Instant Pay -->
+                        <article id="feature-instant-pay" class="scroll-mt-24">
+                            <div class="p-8 bg-brand-offwhite rounded-lg shadow-sm">
+                                <h3 class="text-brand-charcoal">Instant Pay & Tips</h3>
+                                <p class="mt-4 text-lg text-brand-slate">
+                                    No more flagging down a server. No more waiting for the card machine. When a guest is ready, they pay instantly with Apple Pay, Google Pay, or any major credit card.
+                                </p>
+                                <p class="mt-4 text-brand-slate">
+                                    The payment, including a customisable tip, is securely processed by our PCI-compliant gateway. We then send an idempotent message to your POS to register the payment and (if fully paid) close the check. Your staff see the table turn green on their floor plan and know it's ready to be cleared. This simple flow increases tips and dramatically speeds up table turns.
+                                </p>
+                                <blockquote class="mt-6 p-4 bg-white border-l-4 border-brand-coral rounded-r-md shadow-inner">
+                                    <p class="font-semibold text-brand-charcoal">Screenshot-in-prose: The Tip & Pay Panel</p>
+                                    <p class="mt-2 text-sm text-brand-slate">
+                                        At the bottom of the bill, a panel shows: "Your Total: £34.88".
+                                        <br>A "Tip" section shows buttons: [10%], [12.5%], [15%], [Custom].
+                                        <br>Below, prominent [Pay with Apple Pay] and [Pay with Google Pay] buttons are visible, with a "Pay with Card" option underneath.
+                                        <br>Microcopy: "Payment is secure. Tips go directly to staff."
+                                    </p>
+                                </blockquote>
+                                <div class="mt-6">
+                                    <h4 class="font-semibold text-brand-charcoal">Feature FAQ</h4>
+                                    <ul class="mt-3 list-disc list-inside text-brand-slate space-y-1">
+                                        <li><strong>How are tips handled?</strong> We pass 100% of the tip value to your POS, assigned to the check for inclusion in your normal payroll/tronc system.</li>
+                                        <li><strong>What is idempotency?</strong> It's a technical term meaning that even if the guest's phone loses signal and tries to pay twice, our system ensures your POS only receives the payment *once*.</li>
+                                        <li><strong>What are the fees?</strong> See our <a href="#" data-navlink="pricing" class="text-brand-coral underline">Pricing</a> page. We charge a small transaction fee plus standard gateway costs.</li>
+                                    </ul>
+                                </div>
+                            </article>
+                            
+                        <!-- Rate My Water -->
+                        <article id="feature-rate-my-water" class="scroll-mt-24">
+                            <div class="p-8 bg-brand-offwhite rounded-lg shadow-sm">
+                                <h3 class="text-brand-charcoal">Rate My Water™ (Private Feedback)</h3>
+                                <p class="mt-4 text-lg text-brand-slate">
+                                    Public reviews are for marketing. Private feedback is for operations. "Rate My Water™" is our unique, one-tap feedback tool that surfaces small problems before they become public complaints.
+                                </p>
+                                <p class="mt-4 text-brand-slate">
+                                    After paying, the guest is prompted with a few simple, non-intrusive questions: "How was the food temperature?", "How was the wait time?", "Did we keep your water topped up?". This is anonymous by default (but guests can attach their name) and feeds directly into your GM dashboard. It gives you a real-time sentiment score for your service essentials.
+                                </p>
+                                <blockquote class="mt-6 p-4 bg-white border-l-4 border-brand-coral rounded-r-md shadow-inner">
+                                    <p class="font-semibold text-brand-charcoal">Screenshot-in-prose: The Rate My Water Card</p>
+                                    <p class="mt-2 text-sm text-brand-slate">
+                                        A clean card appears post-payment: "Thanks for visiting! Help us improve (it's private)."
+                                        <br>• Water: [👍] [👎]
+                                        <br>• Wait Time: [👍] [👎]
+                                        <br>• Friendliness: [👍] [👎]
+                                        <br>• Food Temp: [👍] [👎]
+                                        <br>• Cleanliness: [👍] [👎]
+                                        <br>An optional text box: "Any other comments?"
+                                    </p>
+                                </blockquote>
+                                <div class="mt-6">
+                                    <h4 class="font-semibold text-brand-charcoal">Feature FAQ</h4>
+                                    <ul class="mt-3 list-disc list-inside text-brand-slate space-y-1">
+                                        <li><strong>Why "Rate My Water"?</strong> It's a proxy for attentiveness. If water glasses are full, your FOH team is likely on top of everything else too.</li>
+                                        <li><strong>Is this feedback public?</strong> Never. It's 100% for your internal team's eyes only.</li>
+                                        <li><strong>Can we customise the questions?</strong> Yes, enterprise plans allow for custom feedback points.</li>
+                                    </ul>
+                                </div>
+                            </article>
+                            
+                        <!-- Loyalty -->
+                        <article id="feature-loyalty" class="scroll-mt-24">
+                            <div class="p-8 bg-brand-offwhite rounded-lg shadow-sm">
+                                <h3 class="text-brand-charcoal">Loyalty: 1 Point per £1</h3>
+                                <p class="mt-4 text-lg text-brand-slate">
+                                    Turn casual diners into loyal regulars. Our loyalty system is seamlessly built-in. Guests earn points automatically—1 point for every £1 they spend—with no extra cards to stamp or apps to juggle.
+                                </p>
+                                <p class="mt-4 text-brand-slate">
+                                    Points feed into a simple tier system (e.g., Silver, Gold, Platinum) with perks you define, like "Free dessert on your next visit" or "Priority booking". The app shows guests their progress, encouraging them to return. It’s the easiest, lowest-friction loyalty programme you'll ever run.
+                                </p>
+                                <blockquote class="mt-6 p-4 bg-white border-l-4 border-brand-coral rounded-r-md shadow-inner">
+                                    <p class="font-semibold text-brand-charcoal">Screenshot-in-prose: The Loyalty Wallet</p>
+                                    <p class="mt-2 text-sm text-brand-slate">
+                                        A screen in the app's "Wallet" tab.
+                                        <br>Shows a progress bar: "You are <span class="font-bold">Gold Tier</span>".
+                                        <br>Current Balance: <span class="font-bold">450 Points</span>.
+                                        <br>"You are 50 points away from Platinum."
+                                        <br>Perks available: "1x Free Coffee", "1x 10% Off Midweek".
+                                        <br>A button: [Redeem Points].
+                                    </p>
+                                </blockquote>
+                                <div class="mt-6">
+                                    <h4 class="font-semibold text-brand-charcoal">Feature FAQ</h4>
+                                    <ul class="mt-3 list-disc list-inside text-brand-slate space-y-1">
+                                        <li><strong>How do guests redeem?</strong> They select a perk in-app, which generates a unique code or voucher. They show this to staff, who can apply it as a discount on the POS.</li>
+                                        <li><strong>Do points expire?</strong> Yes, you can set expiry rules (e.g., 12 months) to encourage usage.</li>
+                                        <li><strong>How do we prevent fraud?</strong> We use device and account verification. Points are tied to a successful payment, not just a claim.</li>
+                                    </ul>
+                                </div>
+                            </article>
+                            
+                        <!-- Universal Vouchers -->
+                        <article id="feature-vouchers" class="scroll-mt-24">
+                            <div class="p-8 bg-brand-offwhite rounded-lg shadow-sm">
+                                <h3 class="text-brand-charcoal">Universal Vouchers</h3>
+                                <p class="mt-4 text-lg text-brand-slate">
+                                    Empower your regulars to become your best marketers. Guests can buy and send gift vouchers directly from the EatGo app to their friends and family.
+                                </p>
+                                <p class="mt-4 text-brand-slate">
+                                    A guest can buy a "£50 Voucher for The Harrogate Grill" and send it via text or email. The recipient gets a link to add it to their EatGo wallet. When they dine with you, they can apply the voucher as a payment method. For multi-site groups, you can allow vouchers to be "cross-venue," redeemable at any of your locations, driving traffic across your estate.
+                                </p>
+                                <div class="mt-6">
+                                    <h4 class="font-semibold text-brand-charcoal">Feature FAQ</h4>
+                                    <ul class="mt-3 list-disc list-inside text-brand-slate space-y-1">
+                                        <li><strong>How does settlement work?</strong> The voucher is treated like a pre-payment. We handle the float and settle with you (minus a fee) when the voucher is redeemed, not when it's purchased.</li>
+                                        <li><strong>Can vouchers be partially redeemed?</strong> Yes. If a £50 voucher is used on a £30 bill, the guest will have £20 remaining in their wallet.</li>
+                                        <li><strong>What about physical gift cards?</strong> We can work with Enterprise partners to integrate and digitise existing physical card programmes.</li>
+                                    </ul>
+                                </div>
+                            </article>
+                            
+                        <!-- Meal History -->
+                        <article id="feature-history" class="scroll-mt-24">
+                            <div class="p-8 bg-brand-offwhite rounded-lg shadow-sm">
+                                <h3 class="text-brand-charcoal">Meal History & Receipts</h3>
+                                <p class="mt-4 text-lg text-brand-slate">
+                                    EatGo becomes a personal dining diary for your guests. Every visit, every bill, and every receipt is saved securely in their "Meal History."
+                                </p>
+                                <p class="mt-4 text-brand-slate">
+                                    Guests can look back to remember "that amazing wine we had at Bistro Nova" or "what we spent on that work lunch." They can export a PDF receipt with one tap, making expense claims effortless. They can even "favourite" specific dishes, giving you passive data on your most-loved menu items.
+                                </p>
+                                <div class="mt-6">
+                                    <h4 class="font-semibold text-brand-charcoal">Feature FAQ</h4>
+                                    <ul class="mt-3 list-disc list-inside text-brand-slate space-y-1">
+                                        <li><strong>Is this private?</strong> 100%. A guest's meal history is visible only to them.</li>
+                                        <li><strong>How long is history stored?</strong> We retain receipt data in line with financial and data protection regulations (e.g., up to 7 years), but the guest can access it indefinitely.</li>
+                                        <li><strong>Can guests add notes?</strong> Yes. They can tag a meal as "Work Lunch," "Date Night," or "Birthday," making their history even more useful.</li>
+                                    </ul>
+                                </div>
+                            </article>
+                            
+                        <!-- Discovery Map -->
+                        <article id="feature-discovery" class="scroll-mt-24">
+                            <div class="p-8 bg-brand-offwhite rounded-lg shadow-sm">
+                                <h3 class="text-brand-charcoal">Restaurant Discovery Map</h3>
+                                <p class="mt-4 text-lg text-brand-slate">
+                                    Get discovered by high-value diners. The EatGo app features a discovery map showing all participating venues.
+                                </p>
+                                <p class="mt-4 text-brand-slate">
+                                    Users can filter by cuisine, price, and loyalty perks. Because every EatGo user is a verified, digital-first diner, you're not just getting "exposure"—you're getting in front of the exact customers you want. We can even (optionally) flag venues that "welcome walk-ins now" based on your POS table availability.
+                                </p>
+                                <div class="mt-6">
+                                    <h4 class="font-semibold text-brand-charcoal">Feature FAQ</h4>
+                                    <ul class="mt-3 list-disc list-inside text-brand-slate space-y-1">
+                                        <li><strong>How do we rank?</strong> Ranking is based on location, user preferences, and popularity. We don't (and never will) do "pay-to-play" ranking.</li>
+                                        <li><strong>Can we link to our booking engine?</strong> Yes, we can link directly to your preferred booking partner from your venue's profile page.</li>
+                                    </ul>
+                                </div>
+                            </article>
+                            
+                        <!-- Real-Time Analytics -->
+                        <article id="feature-analytics" class="scroll-mt-24">
+                            <div class="p-8 bg-brand-offwhite rounded-lg shadow-sm">
+                                <h3 class="text-brand-charcoal">Real-Time Analytics (For Venues)</h3>
+                                <p class="mt-4 text-lg text-brand-slate">
+                                    Your POS tells you *what* was sold. EatGo tells you *how* it was sold and *what guests thought* about it.
+                                </p>
+                                <p class="mt-4 text-brand-slate">
+                                    Log in to your EatGo dashboard to see top-performing dishes, peak hour analysis, and dwell time proxies (how long tables stay connected). See the ratio of split bills vs. full bills, and track your team's performance with the aggregated, anonymous "Rate My Water™" sentiment scores. For multi-site groups, all this data rolls up into a single, clean dashboard.
+                                </p>
+                                <div class="mt-6">
+                                    <h4 class="font-semibold text-brand-charcoal">Feature FAQ</h4>
+                                    <ul class="mt-3 list-disc list-inside text-brand-slate space-y-1">
+                                        <li><strong>Is this data anonymous?</strong> All analytics are aggregated and anonymised. We show you *trends*, not individual guest data.</li>
+                                        <li><strong>Does this replace my POS reports?</strong> No, it complements them. Your POS is your financial source of truth. We provide the guest experience and operational overlay.</li>
+                                    </ul>
+                                </div>
+                            </article>
+                            
+                        <!-- Ops Efficiency -->
+                        <article id="feature-ops" class="scroll-mt-24">
+                            <div class="p-8 bg-brand-offwhite rounded-lg shadow-sm">
+                                <h3 class="text-brand-charcoal">Staff Load Reduction & Faster Table Turns</h3>
+                                <p class="mt-4 text-lg text-brand-slate">
+                                    This is the ultimate bottom-line benefit. EatGo shaves 6-8 minutes off every single table's bill-paying process.
+                                </p>
+                                <p class="mt-4 text-brand-slate">
+                                    Think about that time: no printing bills, no running card machines, no splitting debates, no re-printing. This frees your FOH team to focus on what matters: taking orders, delivering food, and providing great service. That time saving translates directly into more table turns per night, happier staff, and higher revenue.
+                                </p>
+                                <div class="mt-6">
+                                    <h4 class="font-semibold text-brand-charcoal">Feature FAQ</h4>
+                                    <ul class="mt-3 list-disc list-inside text-brand-slate space-y-1">
+                                        <li><strong>Will this reduce our tips?</strong> Our data shows the opposite. Digital tip prompts (with smart presets) consistently lead to higher average tips than cash or card machines.</li>
+                                        <li><strong>Does this feel impersonal?</strong> No. By removing the *transactional* part of the job, your servers can have more *human* interactions with guests.</li>
+                                    </ul>
+                                </div>
+                            </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 
+          ==================================================
+          Page: For Restaurants (3.4)
+          ==================================================
+        -->
+        <section id="page-restaurants" class="page-content hidden" data-page="restaurants">
+            <!-- Hero -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-brand-coral">For Restaurants</span>
+                    <h2 class="mt-4 text-brand-charcoal">Less Admin, Faster Turns, Happier Guests.</h2>
+                    <p class="mt-4 text-xl text-brand-slate">
+                        EatGo integrates directly with your till to eliminate the payment bottleneck, give time back to your staff, and turn tables faster.
+                    </p>
+                    <a href="#" data-navlink="contact" class="mt-8 btn btn-primary btn-lg">Get Your Demo</a>
+                </div>
+            </div>
+            
+            <!-- Benefits -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h3 class="text-brand-charcoal">The Business Case for EatGo</h3>
+                        <p class="mt-4 text-lg text-brand-slate max-w-3xl mx-auto">
+                            This isn't just another payment app. It's an operational efficiency tool that pays for itself.
+                        </p>
+                    </div>
+                    <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-green/10 text-brand-green flex items-center justify-center">
+                                <i data-lucide="fast-forward"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">Higher Table Turnover</h4>
+                                <p class="mt-1 text-brand-slate">By cutting 6-8 minutes of payment admin per table, you can fit an entire extra seating on busy nights. More covers = more revenue.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-green/10 text-brand-green flex items-center justify-center">
+                                <i data-lucide="bar-chart-2"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">Bigger Tips, Better Morale</h4>
+                                <p class="mt-1 text-brand-slate">Digital prompts lead to higher and more consistent tips. Less admin and fewer split-bill disputes mean happier, less-stressed staff.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-green/10 text-brand-green flex items-center justify-center">
+                                <i data-lucide="refresh-cw"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">Returning Guests</h4>
+                                <p class="mt-1 text-brand-slate">The built-in "1 point per £1" loyalty and voucher system runs itself, encouraging guests to choose your venue again and again.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-green/10 text-brand-green flex items-center justify-center">
+                                <i data-lucide="terminal"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">Reduced FOH Admin</h4>
+                                <p class="mt-1 text-brand-slate">Dramatically reduce the time your team spends running card machines, splitting bills, and re-printing receipts for expenses.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-green/10 text-brand-green flex items-center justify-center">
+                                <i data-lucide="search"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">Discoverability on the Map</h4>
+                                <p class="mt-1 text-brand-slate">Feature on the EatGo discovery map, putting your venue in front of thousands of verified, digital-first diners looking for a place to eat.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-green/10 text-brand-green flex items-center justify-center">
+                                <i data-lucide="shield-check"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">Full Transparency</h4>
+                                <p class="mt-1 text-brand-slate">The live bill shows every comp and discount, reducing guest confusion and building trust. No more "what's this charge for?"</p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ROI Scenarios -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-center text-brand-charcoal">The ROI in Plain Numbers</h2>
+                    <div class="mt-16 grid lg:grid-cols-2 gap-8">
+                        
+                        <div class="bg-white p-8 rounded-lg shadow-sm border border-brand-silver">
+                            <h3 class="text-brand-coral">Scenario 1: Neighbourhood Bistro</h3>
+                            <p class="mt-3 text-brand-slate font-semibold">Bistro Nova: 60 seats, 120 covers/night, £45 avg. spend.</p>
+                            <ul class="mt-6 space-y-4 text-brand-slate">
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="clock"></i></span>
+                                    <span class="ml-3"><strong>Time Saved:</strong> 6 mins saved per table x 40 tables = <strong>240 minutes (4 hours)</strong> of FOH admin saved per night.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="trending-up"></i></span>
+                                    <span class="ml-3"><strong>Extra Revenue (Turns):</strong> Faster turns allow for <strong>+1 extra seating</strong> on 2 tables/night = £90 x 2 = <strong>+£180/night</strong>.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="gift"></i></span>
+                                    <span class="ml-3"><strong>Extra Revenue (Tips):</strong> Avg. tip increases from 8% to 12% = <strong>+£216/night</strong> in staff tips, boosting morale.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="check-circle"></i></span>
+                                    <span class="ml-3"><strong class="text-brand-green">Result:</strong> Happier staff, less stress, and over <strong>£5,000/month</strong> in potential extra revenue, far outweighing EatGo's costs.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-white p-8 rounded-lg shadow-sm border border-brand-silver">
+                            <h3 class="text-brand-coral">Scenario 2: Busy City Casual</h3>
+                            <p class="mt-3 text-brand-slate font-semibold">Canal Street Taproom: 150 seats, 350 covers/night, £30 avg. spend.</p>
+                            <ul class="mt-6 space-y-4 text-brand-slate">
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="clock"></i></span>
+                                    <span class="ml-3"><strong>Time Saved:</strong> High volume of large groups. 8 mins saved per table x 90 tables = <strong>720 minutes (12 hours)</strong> of FOH admin saved per night.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="trending-up"></i></span>
+                                    <span class="ml-3"><strong>Extra Revenue (Turns):</strong> Faster turns allow for <strong>+1 extra seating</strong> on 6 tables/night = £120 avg. (4-top) x 6 = <strong>+£720/night</strong>.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="users"></i></span>
+                                    <span class="ml-3"><strong>Benefit (Loyalty):</strong> 10% of guests return via loyalty (35/night) = <strong>+£1,050/night</strong> in retained/repeat revenue.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="flex-shrink-0 h-6 w-6 text-brand-green"><i data-lucide="check-circle"></i></span>
+                                    <span class="ml-3"><strong class="text-brand-green">Result:</strong> Solves the massive headache of group splitting, unlocks significant revenue, and builds a powerful loyalty database.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <!-- Setup & Onboarding -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h2 class="text-brand-charcoal">Onboarding in 4 Simple Steps</h2>
+                        <p class="mt-4 text-lg text-brand-slate max-w-3xl mx-auto">
+                            We can get you live in as little as 48 hours.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-16 grid md:grid-cols-4 gap-8 text-center">
+                        <div>
+                            <div class="flex-shrink-0 h-16 w-16 rounded-full bg-brand-coral text-white flex items-center justify-center font-bold text-2xl mx-auto">1</div>
+                            <h4 class="mt-5 font-bold text-brand-charcoal">Connect Your POS</h4>
+                            <p class="mt-2 text-brand-slate">We work with your POS partner (e.g., Lightspeed) to securely authorise the EatGo integration. No hardware needed.</p>
+                        </div>
+                        <div>
+                            <div class="flex-shrink-0 h-16 w-16 rounded-full bg-brand-coral text-white flex items-center justify-center font-bold text-2xl mx-auto">2</div>
+                            <h4 class="mt-5 font-bold text-brand-charcoal">Configure Your Venue</h4>
+                            <p class="mt-2 text-brand-slate">Set your service charge rules, tip presets, and loyalty tiers in your EatGo dashboard. Verify your bank details for payouts.</p>
+                        </div>
+                        <div>
+                            <div class="flex-shrink-0 h-16 w-16 rounded-full bg-brand-coral text-white flex items-center justify-center font-bold text-2xl mx-auto">3</div>
+                            <h4 class="mt-5 font-bold text-brand-charcoal">Train Your Team (15 Mins)</h4>
+                            <p class="mt-2 text-brand-slate">We provide a simple cheatsheet (see below) to show your team the "Accept/Decline" flow. That's all they need to know.</p>
+                        </div>
+                        <div>
+                            <div class="flex-shrink-0 h-16 w-16 rounded-full bg-brand-coral text-white flex items-center justify-center font-bold text-2xl mx-auto">4</div>
+                            <h4 class="mt-5 font-bold text-brand-charcoal">Go Live</h4>
+                            <p class="mt-2 text-brand-slate">Place a small "EatGo Supported Here" sign at your host stand (no QRs!) and you're ready. Guests will start connecting.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff Training Cheatsheet -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-center text-brand-charcoal">Staff Training Cheatsheet</h2>
+                    <p class="mt-4 text-lg text-brand-slate text-center">
+                        EatGo is designed to be invisible. Your FOH team's job doesn't change, it just gets easier. Here is the entire training.
+                    </p>
+                    <div class="mt-12 bg-white p-8 rounded-lg shadow-lg">
+                        <h4 class="text-brand-coral text-center font-bold text-2xl">EatGo: FOH Cheatsheet</h4>
+                        
+                        <div class="mt-6">
+                            <h5 class="font-bold text-brand-charcoal">1. The "Accept" Flow (Most common)</h5>
+                            <ul class="mt-3 list-disc list-inside text-brand-slate space-y-2">
+                                <li>When a guest connects, you'll see a prompt on your till: <br><code class="text-sm bg-gray-100 p-1 rounded">"Guest at Table 12 requests EatGo. [Accept] / [Decline]"</code></li>
+                                <li>Check it's the right table, then tap <strong>[Accept]</strong>.</li>
+                                <li>That's it. The guest is connected.</li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-6">
+                            <h5 class="font-bold text-brand-charcoal">2. Taking Orders</h5>
+                            <ul class="mt-3 list-disc list-inside text-brand-slate space-y-2">
+                                <li>Add items, modifiers, comps, and discounts <strong>on your till</strong>, just like you always do.</li>
+                                <li>The guest sees every change live on their phone. (No more printing paper bills!)</li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-6">
+                            <h5 class="font-bold text-brand-charcoal">3. Closing Checks</h5>
+                            <ul class="mt-3 list-disc list-inside text-brand-slate space-y-2">
+                                <li>When guests pay on EatGo, the payment (and tip) is <strong>pushed to the till automatically.</strong></li>
+                                <li>When the bill is fully paid, the check <strong>closes itself.</strong></li>
+                                <li>Your floor plan updates. You just need to clear the table.</li>
+                                <li><strong>You do not need to take a card machine to the table.</strong></li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mt-6">
+                            <h5 class="font-bold text-brand-charcoal">What if...</h5>
+                            <ul class="mt-3 list-disc list-inside text-brand-slate space-y-2">
+                                <li><strong>A guest pays by card?</strong> No problem. Just process their card payment on the till as normal. The EatGo app will update for everyone else.</li>
+                                <li><strong>I tap "Decline" by mistake?</strong> The guest can just try connecting again.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pricing Link -->
+            <div class="py-20 bg-white text-center">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-brand-charcoal">Simple, Transparent Pricing.</h2>
+                    <p class="mt-4 text-lg text-brand-slate">
+                        No setup fees for early adopters. No hidden charges. Just simple monthly plans and a small fee on the transactions we process.
+                    </p>
+                    <a href="#" data-navlink="pricing" class="mt-8 btn btn-secondary btn-lg">See Pricing Tiers</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 
+          ==================================================
+          Page: For Diners (3.5)
+          ==================================================
+        -->
+        <section id="page-diners" class="page-content hidden" data-page="diners">
+            <!-- Hero -->
+            <div class="py-20 bg-brand-charcoal text-white">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-brand-coral">For Diners</span>
+                    <h2 class="mt-4 text-white">The end of the awkward bill.</h2>
+                    <p class="mt-4 text-xl text-gray-300">
+                        See your bill live. Split it fairly. Pay when you're ready. Earn points. All from your phone, without scanning a single QR code.
+                    </p>
+                    <a href="#" class="mt-8 btn btn-primary btn-lg">Join the Waitlist</a>
+                </div>
+            </div>
+
+            <!-- Why EatGo -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h3 class="text-brand-charcoal">Dine out, without the friction.</h3>
+                        <p class="mt-4 text-lg text-brand-slate max-w-3xl mx-auto">
+                            We love eating out. We hate the 15-minute wait at the end to pay. EatGo gives you the control to leave when you want.
+                        </p>
+                    </div>
+                    <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-coral/10 text-brand-coral flex items-center justify-center">
+                                <i data-lucide="eye"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">See Your Live Bill</h4>
+                                <p class="mt-1 text-brand-slate">Connect to your table and watch items appear as you order. No more mystery charges or surprise totals.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-coral/10 text-brand-coral flex items-center justify-center">
+                                <i data-lucide="users-2"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">Split Fairly, Not Evenly</h4>
+                                <p class="mt-1 text-brand-slate">Tap to claim your items. The app does the maths, fairly splitting the service charge so you only pay for what you had.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-coral/10 text-brand-coral flex items-center justify-center">
+                                <i data-lucide="smartphone"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">Pay & Go</h4>
+                                <p class="mt-1 text-brand-slate">Pay in seconds with Apple/Google Pay or card. When you're done, you're done. Just get up and leave.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-coral/10 text-brand-coral flex items-center justify-center">
+                                <i data-lucide="star"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">Earn Points Automatically</h4>
+                                <p class="mt-1 text-brand-slate">Get 1 point for every £1 you spend, automatically. Redeem points for perks like free drinks or money off your next meal.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-coral/10 text-brand-coral flex items-center justify-center">
+                                <i data-lucide="receipt"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">Receipts for Expenses</h4>
+                                <p class="mt-1 text-brand-slate">All your receipts are saved in the app. Export a PDF for your work expenses with one tap. No more paper receipts.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-brand-coral/10 text-brand-coral flex items-center justify-center">
+                                <i data-lucide="gift"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-brand-charcoal">Send Gift Vouchers</h4>
+                                <p class="mt-1 text-brand-slate">Buy and send vouchers for your favourite EatGo restaurants directly to your friends. The perfect last-minute gift.</p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <!-- Splitting Scenarios -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-center text-brand-charcoal">How splitting works in real life.</h2>
+                    <div class="mt-16 grid lg:grid-cols-3 gap-8">
+                        
+                        <div class="bg-white p-8 rounded-lg shadow-sm border border-brand-silver">
+                            <h3 class="text-brand-charcoal">The Even Split</h3>
+                            <p class="mt-3 text-brand-slate">
+                                <strong>The Scene:</strong> Four friends, everyone had a bit of everything.
+                                <br><br>
+                                <strong>The Old Way:</strong> "Can we split this four ways?"... server sighs, runs four separate card payments.
+                                <br><br>
+                                <strong>The EatGo Way:</strong> One person taps "Split Evenly" -> "4 Ways". The app shows "£26.44 each". Everyone pays their share in 10 seconds. Done.
+                            </p>
+                        </div>
+                        
+                        <div class="bg-white p-8 rounded-lg shadow-sm border border-brand-silver">
+                            <h3 class="text-brand-charcoal">The Itemised Split</h3>
+                            <p class="mt-3 text-brand-slate">
+                                <strong>The Scene:</strong> A work lunch. One person didn't drink, another is expensing their meal.
+                                <br><br>
+                                <strong>The Old Way:</strong> Passing a paper bill around with a calculator, "Okay, you had the steak, so that's £22 plus... what's 12.5% of £22?"
+                                <br><br>
+                                <strong>The EatGo Way:</strong> Everyone taps "Select Items." Alex selects his salad. Beth selects her steak and wine. The app calculates their exact shares, *including* their portion of the service charge.
+                            </p>
+                        </div>
+
+                        <div class="bg-white p-8 rounded-lg shadow-sm border border-brand-silver">
+                            <h3 class="text-brand-charcoal">The "One Leaves Early"</h3>
+                            <p class="mt-3 text-brand-slate">
+                                <strong>The Scene:</strong> A group dinner, but one person has to catch a train.
+                                <br><br>
+                                <strong>The Old Way:</strong> "Can I just pay for my main and a drink now?"... server has to split a check, take a payment, then manage the remaining bill.
+                                <br><br>
+                                <strong>The EatGo Way:</strong> The person leaving selects their items, pays their share, and leaves. The app updates for everyone else, showing the remaining balance. No interruption to service.
+                            </p>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security / History -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-16 items-center">
+                    
+                    <div>
+                        <div class="flex-shrink-0 h-12 w-12 rounded-full bg-brand-charcoal/10 text-brand-charcoal flex items-center justify-center">
+                            <i data-lucide="shield-check"></i>
+                        </div>
+                        <h3 class="mt-6 text-brand-charcoal">Your Security & Privacy are Paramount.</h3>
+                        <p class="mt-4 text-lg text-brand-slate">
+                            We take your data and payment security extremely seriously.
+                        </p>
+                        <ul class="mt-6 space-y-3 text-brand-slate">
+                            <li class="flex items-start">
+                                <i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i>
+                                <span>We never store your full credit card number (PAN). All payments are handled by our fully PCI-compliant gateway.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i>
+                                <span>We use Strong Customer Authentication (SCA) via your bank, Apple Pay, or Google Pay for all transactions.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i>
+                                <span>Your personal data is never sold. Your dining history is private to you. You only share data with restaurants if you explicitly opt-in to their marketing.</span>
+                            </li>
+                        </ul>
+                        <a href="#" data-navlink="legal" class="mt-6 inline-block font-semibold text-brand-coral hover:underline">Read our full Privacy Policy</a>
+                    </div>
+                    
+                    <div>
+                        <div class="flex-shrink-0 h-12 w-12 rounded-full bg-brand-charcoal/10 text-brand-charcoal flex items-center justify-center">
+                            <i data-lucide="history"></i>
+                        </div>
+                        <h3 class="mt-6 text-brand-charcoal">Your Restaurant History, All in One Place.</h3>
+                        <p class="mt-4 text-lg text-brand-slate">
+                            EatGo becomes your personal diary of every meal out.
+                        </p>
+                         <ul class="mt-6 space-y-3 text-brand-slate">
+                            <li class="flex items-start">
+                                <i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i>
+                                <span>See every past visit, what you ordered, and what you spent.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i>
+                                <span>Export PDF receipts for expense claims instantly.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i>
+                                <span>Favourite dishes to remember what to order next time.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+        
+        <!-- 
+          ==================================================
+          Page: Partners & Integrations (3.6)
+          ==================================================
+        -->
+        <section id="page-partners" class="page-content hidden" data-page="partners">
+            <!-- Hero -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-brand-coral">Partners & Integrations</span>
+                    <h2 class="mt-4 text-brand-charcoal">Connecting the Hospitality Ecosystem.</h2>
+                    <p class="mt-4 text-xl text-brand-slate">
+                        EatGo works by integrating deeply with the Point of Sale systems restaurants already use. We are actively seeking to partner with all modern POS providers.
+                    </p>
+                    <a href="#" data-navlink="contact" class="mt-8 btn btn-secondary btn-lg">Talk to Partnerships</a>
+                </div>
+            </div>
+            
+            <!-- Lightspeed (Primary) -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid lg:grid-cols-2 gap-12 items-center">
+                        <div>
+                            <span class="text-3xl font-bold text-brand-slate">Lightspeed</span>
+                            <h3 class="mt-4 text-brand-charcoal">Primary Target Integration: Lightspeed (L-Series & K-Series)</h3>
+                            <p class="mt-6 text-lg text-brand-slate">
+                                Lightspeed's modern, API-first architecture makes it our primary target for a deep, robust integration. Our goal is to be the leading pay-at-table and loyalty solution for Lightspeed's UK and European restaurant customers.
+                            </p>
+                            <p class="mt-4 text-brand-slate">
+                                We are building a certified integration that provides real-time, two-way synchronisation, enabling all of EatGo's core features from Live Bill to Loyalty.
+                            </p>
+                        </div>
+                        
+                        <div class="bg-gray-50 rounded-lg p-8">
+                            <h4 class="font-semibold text-brand-charcoal">Desired API Interactions:</h4>
+                            <ul class="mt-4 space-y-3 text-brand-slate">
+                                <li class="flex items-start">
+                                    <strong class="font-medium text-brand-charcoal w-20">Read:</strong>
+                                    <span>Venue data, Menus (items, modifiers), Table maps, Live checks, Order line items, Tax/service charge rules.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <strong class="font-medium text-brand-charcoal w-20">Write:</strong>
+                                    <span>Payment intents/settlements, Partial payments, Tip allocation, Check close commands.</span>
+                                </li>
+                                 <li class="flex items-start">
+                                    <strong class="font-medium text-brand-charcoal w-20">Sync:</strong>
+                                    <span>Vouchers as custom tenders/discounts, Comp/void status, Guest session data.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <strong class="font-medium text-brand-charcoal w-20">Events:</strong>
+                                    <span>Utilise webhooks for real-time order changes (new items, voids) to power the Live Bill.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Other POS (Roadmap) -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h3 class="text-brand-charcoal">Our Integration Roadmap</h3>
+                        <p class="mt-4 text-lg text-brand-slate max-w-3xl mx-auto">
+                            We are committed to integrating with all leading POS systems used by modern restaurants.
+                        </p>
+                    </div>
+                    <div class="mt-12 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
+                        <div class="text-center p-6 bg-white rounded-lg shadow-sm">
+                            <span class="text-2xl font-bold text-brand-slate">Square</span>
+                        </div>
+                        <div class="text-center p-6 bg-white rounded-lg shadow-sm">
+                            <span class="text-2xl font-bold text-brand-slate">Zonal</span>
+                        </div>
+                        <div class="text-center p-6 bg-white rounded-lg shadow-sm">
+                            <span class="text-2xl font-bold text-brand-slate">EPOS Now</span>
+                        </div>
+                        <div class="text-center p-6 bg-white rounded-lg shadow-sm">
+                            <span class="text-2xl font-bold text-brand-slate">Toast</span>
+                        </div>
+                        <div class="text-center p-6 bg-white rounded-lg shadow-sm">
+                            <span class="text-2xl font-bold text-brand-slate">Oracle Micros</span>
+                        </div>
+                    </div>
+                    <p class="mt-8 text-center text-brand-slate">
+                        Don't see your POS? <a href="#" data-navlink="contact" class="font-semibold text-brand-coral hover:underline">Get in touch</a> and we'll prioritise it.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Partner Benefits -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid lg:grid-cols-2 gap-12 items-center">
+                        <div>
+                            <h2 class="text-brand-charcoal">Why Partner with EatGo?</h2>
+                            <p class="mt-4 text-lg text-brand-slate">
+                                For POS providers, payment gateways, and technology consultants, partnering with EatGo adds a best-in-class, premium guest experience to your offering.
+                            </p>
+                            <ul class="mt-6 space-y-4 text-brand-slate">
+                                <li class="flex items-start">
+                                    <i class="flex-shrink-0 h-6 w-6 text-brand-green mr-3 mt-1" data-lucide="check-circle"></i>
+                                    <span><strong>Make Merchants Stickier:</strong> Our seamless loyalty and payment flow becomes a core, non-negotiable part of a restaurant's operation, reducing your churn.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="flex-shrink-0 h-6 w-6 text-brand-green mr-3 mt-1" data-lucide="check-circle"></i>
+                                    <span><strong>Create a New Marketing Story:</strong> Go beyond simple payments. Offer your merchants a genuine tool for increasing table turnover and guest loyalty.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="flex-shrink-0 h-6 w-6 text-brand-green mr-3 mt-1" data-lucide="check-circle"></i>
+                                    <span><strong>Drive Transaction Uplift:</strong> By making payment and tipping so easy, EatGo encourages higher spend and better tips, increasing overall transaction volume.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="flex-shrink-0 h-6 w-6 text-brand-green mr-3 mt-1" data-lucide="check-circle"></i>
+                                    <span><strong>Collaborate on Go-to-Market:</strong> We build dedicated co-marketing plans and offer generous referral programmes for our integration partners.</span>
+                                </li>
+                            </ul>
+                            <div class="mt-8">
+                                <a href="#" data-navlink="contact" class="btn btn-secondary">Become a Partner</a>
+                            </div>
+                        </div>
+                        <div class="bg-brand-offwhite rounded-lg p-10">
+                            <!-- Placeholder image -->
+                            <div class="w-full h-80 bg-brand-silver rounded-lg flex items-center justify-center">
+                                <span class="text-brand-slate">Image: Diagram of App -> EatGo -> POS</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+        
+        <!-- 
+          ==================================================
+          Page: Technology (3.7)
+          ==================================================
+        -->
+        <section id="page-technology" class="page-content hidden" data-page="technology">
+            <!-- Hero -->
+            <div class="py-20 bg-brand-charcoal text-white">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-brand-coral">Technology</span>
+                    <h2 class="mt-4 text-white">Secure, Scalable, and Resilient.</h2>
+                    <p class="mt-4 text-xl text-gray-300">
+                        A high-level overview of the EatGo platform architecture, protocols, and data models.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Sidebar (sticky) -->
+                    <aside class="lg:col-span-1 lg:sticky lg:top-28 lg:self-start">
+                        <h3 class="text-xl font-semibold text-brand-charcoal">Documentation</h3>
+                        <nav class="mt-4 flex flex-col space-y-2">
+                            <a href="#tech-architecture" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Architecture Overview</a>
+                            <a href="#tech-handshake" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Table-Select Handshake</a>
+                            <a href="#tech-data-model" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Data Model</a>
+                            <a href="#tech-security" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Security & Compliance</a>
+                            <a href="#tech-observability" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Observability & Errors</a>
+                            <a href="#tech-sandbox" class="text-brand-slate hover:text-brand-coral font-medium p-2 rounded-md hover:bg-gray-50">Sandbox & Demo</a>
+                        </nav>
+                    </aside>
+                    
+                    <!-- Tech Content -->
+                    <div class="lg:col-span-2 space-y-16">
+                        
+                        <article id="tech-architecture" class="scroll-mt-24">
+                            <h3 class="text-brand-charcoal">Architecture Overview</h3>
+                            <p class="mt-4 text-lg text-brand-slate">
+                                The EatGo platform is built on a modern, event-driven, microservices architecture designed for high availability and real-time performance.
+                            </p>
+                            <p class="mt-4 text-brand-slate">It consists of three main components:</p>
+                            <ul class="mt-6 space-y-4">
+                                <li>
+                                    <h4 class="font-semibold text-brand-charcoal">1. Mobile App (iOS/Android)</h4>
+                                    <p class="text-brand-slate">The native client application used by diners. It communicates exclusively with the EatGo Cloud API Gateway. It handles UI, state management, and secure payment tokenisation.</p>
+                                </li>
+                                <li>
+                                    <h4 class="font-semibold text-brand-charcoal">2. EatGo Cloud (AWS/GCP)</h4>
+                                    <p class="text-brand-slate">A set of scalable cloud services handling all core business logic. This includes the API Gateway, Authentication, Payment Gateway (PCI-compliant), Loyalty Engine, Voucher Service, and Feedback Service. It acts as the central brain, orchestrating data flow.</p>
+                                </li>
+                                <li>
+                                    <h4 class="font-semibold text-brand-charcoal">3. POS Integration Layer</h4>
+                                    <p class="text-brand-slate">A separate, vendor-specific layer of connectors. Each connector (e.g., `connector-lightspeed`, `connector-square`) handles the specific API protocols, webhooks, and data transformations required to talk to a given POS. This layer ensures robust, isolated, and maintainable integrations.</p>
+                                </li>
+                            </ul>
+                        </article>
+
+                        <article id="tech-handshake" class="scroll-mt-24">
+                            <h3 class="text-brand-charcoal">Table-Select Handshake Protocol</h3>
+                            <p class="mt-4 text-lg text-brand-slate">
+                                Our "No-QR" flow is powered by a staff-authorised handshake protocol. This ensures security and prevents guests from connecting to the wrong table.
+                            </p>
+                            <div class="mt-6 space-y-4 text-brand-slate">
+                                <p><strong>Step 1: Guest Request (App → EatGo Cloud)</strong><br>
+                                Guest opens app, selects Venue, and taps "Table 12".<br>
+                                <code class="text-sm">App POST /connect { venue_id, table_id, party_id }</code></p>
+                                
+                                <p><strong>Step 2: Cloud → POS (EatGo Cloud → POS Connector)</strong><br>
+                                EatGo Cloud generates a unique `session_id` and forwards the request to the venue's POS connector.<br>
+                                <code class="text-sm">Connector POST /pending_link { table_id, session_id, guest_name }</code></p>
+                                
+                                <p><strong>Step 3: POS Prompt (Staff Action)</strong><br>
+                                The POS connector triggers a UI prompt on the till: "Guest at Table 12 requests to connect. [Accept] / [Decline]".</p>
+                                
+                                <p><strong>Step 4: POS → Cloud (Staff "Accepts")</strong><br>
+                                Staff taps "Accept". The POS emits a webhook or SDK event.<br>
+                                <code class="text-sm">POS Event: LINKED { session_id, check_id }</code><br>
+                                The Connector notifies EatGo Cloud that the session is live.</p>
+                                
+                                <p><strong>Step 5: Live Sync (Cloud ↔ App)</strong><br>
+                                EatGo Cloud establishes a WebSocket connection with the App and begins streaming order changes (new items, voids, comps) as they are received from the POS webhooks.</p>
+                                
+                                <p><strong>Step 6: Payment (App → Cloud → POS)</strong><br>
+                                Guest creates a <code class="text-sm">PAYMENT_INTENT</code>. On success, EatGo Cloud posts to the POS:<br>
+                                <code class="text-sm">Connector POST /settle { check_id, amount, tip, idempotency_key }</code><br>
+                                The POS confirms payment and, if balance is zero, emits <code class="text-sm">CLOSED { check_id }</code>. EatGo notifies the app, issues the receipt, and updates loyalty points.</p>
+                            </div>
+                        </article>
+                        
+                        <article id="tech-data-model" class="scroll-mt-24">
+                            <h3 class="text-brand-charcoal">Data Model (Simplified)</h3>
+                            <p class="mt-4 text-lg text-brand-slate">
+                                Our data model is built around the core hospitality objects.
+                            </p>
+                            <div class="mt-6 space-y-3 text-brand-slate text-sm">
+                                <p><strong>Venue:</strong> { name, address, pos_system, config { service_charge_rules } }</p>
+                                <p><strong>Table:</strong> { venue_id, name, pos_table_id }</p>
+                                <p><strong>Check:</strong> { venue_id, pos_check_id, table_id, status ('open', 'closed') }</p>
+                                <p><strong>OrderItem:</strong> { check_id, pos_item_id, name, quantity, price, state ('new', 'paid', 'comped'), paid_by_guest_id, modifierGroups [ { name, options [ ] } ] }</p>
+                                <p><strong>GuestSession:</strong> { guest_id, check_id, status ('pending', 'linked', 'closed') }</p>
+                                <p><strong>Payment:</strong> { guest_id, check_id, amount, tip_amount, service_charge_paid, status ('succeeded', 'failed'), gateway_tx_id }</p>
+                                <p><strong>Voucher:</strong> { code, initial_value, current_value, currency, created_by_guest_id }</p>
+                                <p><strong>LoyaltyEntry:</strong> { guest_id, venue_id, points_earned, source_payment_id }</p>
+                                <p><strong>FeedbackEntry:</strong> { venue_id, check_id, (anonymous), ratings { water, wait_time... } }</p>
+                            </div>
+                        </article>
+                        
+                        <article id="tech-security" class="scroll-mt-24">
+                            <h3 class="text-brand-charcoal">Security, Privacy & Compliance</h3>
+                            <p class="mt-4 text-lg text-brand-slate">
+                                We are built to exceed global standards for payments and data privacy.
+                            </p>
+                            <ul class="mt-6 list-disc list-inside text-brand-slate space-y-3">
+                                <li><strong>PCI Compliance:</strong> Our payment flow minimises PCI scope. The app tokenises card details directly with the gateway (e.g., Stripe, Adyen). Our servers never see or store PANs, only tokens.</li>
+                                <li><strong>PSD2/SCA:</strong> All guest-initiated payments are fully compliant with Strong Customer Authentication, handled by the gateway's 3D Secure flows or by the native Apple/Google Pay wallets.</li>
+                                <li><strong>GDPR/UK DPA:</strong> We operate on a data-minimisation basis. Our lawful basis for processing payments is 'Contract'. Our basis for marketing is 'Consent', requiring explicit opt-in. We provide clear data retention policies and tools for Data Subject Requests (DSRs).</li>
+                                <li><strong>Transport Security:</strong> All communication uses TLS 1.2+. Communication between our Cloud and POS Integration Layer is further secured using mTLS (mutual TLS) and short-lived OAuth2 tokens.</li>
+                            </ul>
+                        </article>
+                        
+                        <article id="tech-observability" class="scroll-mt-24">
+                            <h3 class="text-brand-charcoal">Observability & Error Handling</h3>
+                            <p class="mt-4 text-lg text-brand-slate">
+                                In hospitality, things go wrong. Our system is built to be resilient.
+                            </p>
+                            <ul class="mt-6 list-disc list-inside text-brand-slate space-y-3">
+                                <li><strong>Idempotency:</strong> All critical write operations (especially payments and order submissions) *must* include an idempotency key. This allows for safe retries without creating duplicate payments or orders.</li>
+                                <li><strong>Retry Logic:</strong> Our connectors use exponential backoff for transient network errors when communicating with a POS.</li>
+                                <li><strong>Structured Logging:</strong> All services output structured logs (JSON) with a unique `trace_id` per guest session and `check_id`. This allows us to trace a single table's journey from connection to payment across all microservices.</li>
+                                <li><strong>Alerting & Desync:</strong> We have automated alerts for desynchronisation (e.g., if a check is closed on POS but still 'open' in EatGo). A nightly reconciliation job sweeps for and flags any discrepancies for manual review.</li>
+                            </ul>
+                        </article>
+                        
+                        <article id="tech-sandbox" class="scroll-mt-24">
+                            <h3 class="text-brand-charcoal">Sandbox & Demo Instructions</h3>
+                            <p class="mt-4 text-lg text-brand-slate">
+                                Our partner sandbox includes a "Mock POS" API that allows developers to simulate a full restaurant workflow without needing a real till.
+                            </p>
+                            <p class="mt-4 text-brand-slate">The Mock POS exposes simple endpoints where you can manually trigger the events that a real POS would send.</p>
+                            <div class="mt-6 space-y-3 text-brand-slate text-sm bg-gray-900 text-gray-300 p-6 rounded-lg font-mono">
+                                <p>// 1. Partner gets a pending link via webhook</p>
+                                <p>// 2. Partner calls Mock POS to simulate staff "Accept"</p>
+                                <p>POST /mock-pos/accept { session_id, check_id: "chk_123" }</p>
+                                <br>
+                                <p>// 3. Partner simulates adding an item</p>
+                                <p>POST /mock-pos/add-item { check_id: "chk_123", item: { ... } }</p>
+                                <br>
+                                <p>// 4. Partner simulates a void</p>
+                                <p>POST /mock-pos/void-item { check_id: "chk_123", item_id: "it_456" }</p>
+                                <br>
+                                <p>// 5. EatGo sends a payment. Partner simulates "Close"</p>
+                                <p>POST /mock-pos/close-check { check_id: "chk_123" }</p>
+                            </div>
+                        </article>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 
+          ==================================================
+          Page: Pricing (3.8)
+          ==================================================
+        -->
+        <section id="page-pricing" class="page-content hidden" data-page="pricing">
+            <!-- Hero -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h2 class="text-brand-charcoal">Simple, transparent pricing.</h2>
+                    <p class="mt-4 text-xl text-brand-slate">
+                        Choose the plan that's right for your venue. No setup fees for early adopters. No hidden charges. 30-day free trial on all plans.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Pricing Table -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid lg:grid-cols-3 gap-8 items-start">
+                        
+                        <!-- Starter -->
+                        <div class="border border-brand-silver rounded-lg p-8 shadow-sm">
+                            <h3 class="text-brand-charcoal font-bold">Starter</h3>
+                            <p class="mt-3 text-brand-slate">For independent cafes and bistros ready to streamline payments.</p>
+                            <p class="mt-6">
+                                <span class="text-4xl font-extrabold text-brand-charcoal">£49</span>
+                                <span class="text-base font-medium text-brand-slate">/per venue/month</span>
+                            </p>
+                            <a href="#" data-navlink="contact" class="btn btn-ghost w-full mt-6">Start 30-Day Trial</a>
+                            <ul class="mt-8 space-y-3 text-brand-slate">
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span><strong>All Core Features</strong></span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>Live Bill</span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>Smart Split & Instant Pay</span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>1 POS Integration (e.g., Lightspeed)</span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>Basic Analytics Dashboard</span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>Email Support</span></li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Growth (Most Popular) -->
+                        <div class="border-2 border-brand-coral rounded-lg p-8 shadow-2xl relative">
+                            <span class="absolute top-0 -translate-y-1/2 bg-brand-coral text-white text-xs font-semibold px-3 py-1 rounded-full uppercase">Most Popular</span>
+                            <h3 class="text-brand-coral font-bold">Growth</h3>
+                            <p class="mt-3 text-brand-slate">For busy restaurants focused on building loyalty and repeat business.</p>
+                            <p class="mt-6">
+                                <span class="text-4xl font-extrabold text-brand-charcoal">£99</span>
+                                <span class="text-base font-medium text-brand-slate">/per venue/month</span>
+                            </p>
+                            <a href="#" data-navlink="contact" class="btn btn-primary w-full mt-6">Start 30-Day Trial</a>
+                            <ul class="mt-8 space-y-3 text-brand-slate">
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span><strong>Everything in Starter, plus:</strong></span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span><strong>Loyalty & Tiers Engine</strong></span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span><strong>Universal Vouchers</strong></span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>Rate My Water™ Feedback</span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>Advanced Analytics</span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>Priority Support</span></li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Enterprise -->
+                        <div class="border border-brand-silver rounded-lg p-8 shadow-sm">
+                            <h3 class="text-brand-charcoal font-bold">Multi-site & Enterprise</h3>
+                            <p class="mt-3 text-brand-slate">For restaurant groups needing custom control, reporting, and support.</p>
+                            <p class="mt-6">
+                                <span class="text-4xl font-extrabold text-brand-charcoal">Custom</span>
+                                <span class="text-base font-medium text-brand-slate">/per group</span>
+                            </p>
+                            <a href="#" data-navlink="contact" class="btn btn-ghost w-full mt-6">Talk to Sales</a>
+                            <ul class="mt-8 space-y-3 text-brand-slate">
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span><strong>Everything in Growth, plus:</strong></span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>Multi-site Dashboards</span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>SSO & Advanced Permissions</span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>Custom Analytics & Exports</span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>Dedicated Success Manager</span></li>
+                                <li class="flex items-start"><i class="flex-shrink-0 h-5 w-5 text-brand-green mr-2 mt-1" data-lucide="check"></i><span>API Access & Custom Integrations</span></li>
+                            </ul>
+                        </div>
+
+                    </div>
+                    
+                    <!-- Transaction Fees -->
+                    <div class="mt-20 max-w-3xl mx-auto p-8 bg-brand-offwhite rounded-lg text-center">
+                        <h3 class="text-brand-charcoal">Plus a simple transaction fee</h3>
+                        <p class="mt-4 text-lg text-brand-slate">
+                            On top of your monthly plan, we charge a small fee <span class="font-bold">only on payments processed by EatGo.</span>
+                        </p>
+                        <p class="mt-6">
+                            <span class="text-4xl font-extrabold text-brand-charcoal">1.5% + 20p</span>
+                            <span class="text-base font-medium text-brand-slate">/per EatGo transaction</span>
+                        </p>
+                        <p class="mt-4 text-sm text-brand-slate">
+                            This is separate from your main card gateway fees (e.g., Stripe/Adyen). 100% of tips pass through to you at no extra cost. If a guest pays by card machine, you pay £0 to EatGo.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+        
+        <!-- 
+          ==================================================
+          Page: About & Vision (3.9)
+          ==================================================
+        -->
+        <section id="page-about" class="page-content hidden" data-page="about">
+            <!-- Vision -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-brand-coral">Our Vision</span>
+                    <h2 class="mt-4 text-brand-charcoal">The invisible digital layer for hospitality.</h2>
+                    <p class="mt-4 text-xl text-brand-slate">
+                        We believe technology should enhance human connection, not replace it. Our vision is to remove every point of friction from the dining experience, for both guests and staff.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- The Problem -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-brand-charcoal">The problem with QR codes & clunky tech.</h3>
+                        <p class="mt-6 text-lg text-brand-slate">
+                            The "pay-at-table" revolution came with a cost: ugly QR codes cluttering beautiful tables, inconsistent web flows, and a cold, transactional feel. It broke the magic of hospitality.
+                        </p>
+                        <p class="mt-4 text-brand-slate">
+                            Diners are digital-first, but they're also tired of scanning codes for everything. Staff are tired of explaining *which* code to scan. And owners are tired of tech that feels bolted-on rather than built-in.
+                        </p>
+                    </div>
+                    <div class="bg-brand-offwhite rounded-lg p-10">
+                        <!-- Placeholder image -->
+                        <div class="w-full h-60 bg-brand-silver rounded-lg flex items-center justify-center">
+                            <span class="text-brand-slate">Image: Stylish restaurant table, no QR code</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Why Now -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-center">
+                    <div class="bg-brand-offwhite rounded-lg p-10 md:order-2">
+                        <!-- Placeholder image -->
+                        <div class="w-full h-60 bg-brand-silver rounded-lg flex items-center justify-center">
+                            <span class="text-brand-slate">Image: POS screen with EatGo prompt</span>
+                        </div>
+                    </div>
+                    <div class="md:order-1">
+                        <h3 class="text-brand-charcoal">Why now is the moment.</h3>
+                        <p class="mt-6 text-lg text-brand-slate">
+                            Three trends have converged:
+                        </p>
+                        <ul class="mt-6 list-disc list-inside text-brand-slate space-y-3">
+                            <li><strong>Diner Expectation:</strong> Guests are now 100% mobile-first and expect instant, seamless digital experiences (like Uber and Deliveroo) in the real world.</li>
+                            <li><strong>POS APIs:</strong> Modern POS systems (like Lightspeed) have matured, opening up their APIs to allow deep, real-time integrations that were impossible five years ago.</li>
+                            <li><strong>Operational Need:</strong> Restaurants are facing staff shortages and rising costs. They desperately need technology that *saves* time and *increases* revenue per table, not just processes a payment.</li>
+                        </ul>
+                        <p class="mt-4 text-brand-slate">
+                            EatGo exists at the intersection of these three trends.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h2 class="text-brand-charcoal">Our Team & Advisors</h2>
+                        <p class="mt-4 text-lg text-brand-slate max-w-3xl mx-auto">
+                            We are a team of product designers, engineers, and hospitality veterans who've spent our careers building seamless user experiences and running busy restaurants.
+                        </p>
+                    </div>
+                    <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8">
+                        <div class="text-center">
+                            <div class="w-32 h-32 bg-brand-silver rounded-full mx-auto"></div>
+                            <h4 class="mt-4 font-bold text-brand-charcoal">Jamie W.</h4>
+                            <p class="text-brand-coral">Founder & CEO</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-32 h-32 bg-brand-silver rounded-full mx-auto"></div>
+                            <h4 class="mt-4 font-bold text-brand-charcoal">Priya K.</h4>
+                            <p class="text-brand-coral">Head of Product</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-32 h-32 bg-brand-silver rounded-full mx-auto"></div>
+                            <h4 class="mt-4 font-bold text-brand-charcoal">Ben C.</h4>
+                            <p class="text-brand-coral">CTO</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-32 h-32 bg-brand-silver rounded-full mx-auto"></div>
+                            <h4 class="mt-4 font-bold text-brand-charcoal">Sarah T.</h4>
+                            <p class="text-brand-coral">Head of Partnerships</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Careers -->
+            <div class="py-20 bg-brand-charcoal text-white">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h2 class="text-white">Careers at EatGo</h2>
+                    <p class="mt-4 text-xl text-gray-300">
+                        Want to help us build the future of dining? We're hiring. We are a remote-first company with roots in London, Harrogate, and Manchester.
+                    </p>
+                    <div class="mt-12 text-left bg-white text-brand-charcoal p-8 rounded-lg shadow-lg space-y-6">
+                        <div>
+                            <h4 class="font-bold">Senior POS Integration Engineer (Lightspeed)</h4>
+                            <p class="mt-2 text-brand-slate">Help us build our flagship integration. Deep API experience required.</p>
+                            <a href="#" class="font-semibold text-brand-coral hover:underline mt-2 inline-block">Apply Now</a>
+                        </div>
+                        <hr>
+                        <div>
+                            <h4 class="font-bold">Restaurant Success Manager</h4>
+                            <p class="mt-2 text-brand-slate">Be the face of EatGo for our new venues. Onboard, train, and support our partners.</p>
+                            <a href="#" class="font-semibold text-brand-coral hover:underline mt-2 inline-block">Apply Now</a>
+                        </div>
+                        <hr>
+                        <div>
+                            <h4 class="font-bold">Speculative Applications</h4>
+                            <p class="mt-2 text-brand-slate">Don't see your role? We're always looking for amazing product, engineering, and sales talent. Send your CV to <a href="mailto:careers@eatgo.com" class="text-brand-coral underline">careers@eatgo.com</a>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+        
+        <!-- 
+          ==================================================
+          Page: Resources (3.10)
+          ==================================================
+        -->
+        <section id="page-resources" class="page-content hidden" data-page="resources">
+            <!-- Hero -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h2 class="text-brand-charcoal">Resources, Guides & FAQs</h2>
+                    <p class="mt-4 text-xl text-brand-slate">
+                        Insights on the future of hospitality, playbooks for your restaurant, and answers to all your questions.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Blog Posts -->
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h3 class="text-center text-brand-charcoal">From the Blog</h3>
+                    <div class="mt-16 grid lg:grid-cols-3 gap-8">
+                        
+                        <!-- Blog Post 1 -->
+                        <article class="flex flex-col rounded-lg shadow-lg overflow-hidden">
+                            <div class="flex-1 bg-white p-6 flex flex-col justify-between">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-brand-coral">
+                                        <a href="#blog-post-1" class="hover:underline blog-post-link">Guest Experience</a>
+                                    </p>
+                                    <a href="#blog-post-1" class="block mt-2 blog-post-link">
+                                        <p class="text-xl font-semibold text-brand-charcoal">The Death of the Awkward Bill: Why Seamless Split Wins Guests Back</p>
+                                        <p class="mt-3 text-base text-brand-slate">It’s the most predictable, and predictably awful, part of any group meal. The moment the server asks, "All on one, or splitting?"... Read more</p>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                        
+                        <!-- Blog Post 2 -->
+                        <article class="flex flex-col rounded-lg shadow-lg overflow-hidden">
+                            <div class="flex-1 bg-white p-6 flex flex-col justify-between">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-brand-coral">
+                                        <a href="#blog-post-2" class="hover:underline blog-post-link">Product Design</a>
+                                    </p>
+                                    <a href="#blog-post-2" class="block mt-2 blog-post-link">
+                                        <p class="text-xl font-semibold text-brand-charcoal">Designing Rate My Water™: Honest Feedback without Awkwardness</p>
+                                        <p class="mt-3 text-base text-brand-slate">Public reviews are broken. They’re performative, often angry, and rarely actionable. So, we designed the opposite... Read more</p>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                        
+                        <!-- Blog Post 3 -->
+                        <article class="flex flex-col rounded-lg shadow-lg overflow-hidden">
+                            <div class="flex-1 bg-white p-6 flex flex-col justify-between">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-brand-coral">
+                                        <a href="#blog-post-3" class="hover:underline blog-post-link">Restaurant Ops</a>
+                                    </p>
+                                    <a href="#blog-post-3" class="block mt-2 blog-post-link">
+                                        <p class="text-xl font-semibold text-brand-charcoal">From Covers to Insights: Turning Tables into Data</p>
+                                        <p class="mt-3 text-base text-brand-slate">Your POS tells you *what* you sold. But it can't tell you *how* your guests felt, or *why* table 8 always flags for water... Read more</p>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Guides -->
+            <div class="py-20 bg-brand-offwhite">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h3 class="text-center text-brand-charcoal">Guides & Playbooks</h3>
+                    <div class="mt-16 grid md:grid-cols-2 gap-8">
+                        
+                        <!-- Guide 1 -->
+                        <div class="bg-white p-8 rounded-lg shadow-sm">
+                            <i class="h-10 w-10 text-brand-green" data-lucide="book-open"></i>
+                            <h4 class="mt-4 font-bold text-brand-charcoal text-xl">Guide: The EatGo Launch Playbook for Restaurants</h4>
+                            <p class="mt-2 text-brand-slate">Your complete checklist for a successful launch, from POS setup and staff training scripts to calculating your new table-turn potential.</p>
+                            <a href="#guide-launch" class="blog-post-link font-semibold text-brand-coral hover:underline mt-4 inline-block">Read the Guide</a>
+                        </div>
+                        
+                        <!-- Guide 2 -->
+                        <div class="bg-white p-8 rounded-lg shadow-sm">
+                            <i class="h-10 w-10 text-brand-green" data-lucide="book-open"></i>
+                            <h4 class="mt-4 font-bold text-brand-charcoal text-xl">Guide: How to Roll Out Bill-Splitting Without Chaos</h4>
+                            <p class="mt-2 text-brand-slate">A guide to front-of-house best practices, explaining service-charge fairness, and handling complex group-splitting scenarios with ease.</p>
+                            <a href="#guide-splitting" class="blog-post-link font-semibold text-brand-coral hover:underline mt-4 inline-block">Read the Guide</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mega-FAQ -->
+            <div id="faq" class="py-20 bg-white">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-center text-brand-charcoal">Frequently Asked Questions</h2>
+                    
+                    <div class="mt-12">
+                        <h3 class="text-brand-charcoal mb-6">For Diners</h3>
+                        <div class="space-y-4 accordion-container">
+                            
+                            <div class="accordion-item border-b border-brand-silver">
+                                <button class="accordion-header flex justify-between items-center w-full py-4 text-left">
+                                    <span class="text-lg font-medium text-brand-charcoal">Is the app free for diners?</span>
+                                    <i data-lucide="chevron-down" class="accordion-icon h-5 w-5 text-brand-slate transition-transform"></i>
+                                </button>
+                                <div class="accordion-content">
+                                    <p class="pb-4 text-brand-slate">Yes. The EatGo app is 100% free for diners. You pay exactly what's on your bill, plus any tip you choose to add. Restaurants pay us a small fee to use the service.</p>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item border-b border-brand-silver">
+                                <button class="accordion-header flex justify-between items-center w-full py-4 text-left">
+                                    <span class="text-lg font-medium text-brand-charcoal">What cards/payment methods do you accept?</span>
+                                    <button class="accordion-toggle"></button>
+                                </button>
+                                <div class="accordion-content">
+                                    <p class="pb-4 text-brand-slate">We accept Apple Pay, Google Pay, and all major credit and debit cards (Visa, Mastercard, American Express).</p>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item border-b border-brand-silver">
+                                <button class="accordion-header flex justify-between items-center w-full py-4 text-left">
+                                    <span class="text-lg font-medium text-brand-charcoal">What if I need a refund?</span>
+                                    <button class="accordion-toggle"></button>
+                                </button>
+                                <div class="accordion-content">
+                                    <p class="pb-4 text-brand-slate">Refunds are handled by the restaurant, just like any other transaction. If you've been charged incorrectly, please speak to a member of staff who can issue a refund to your card via their till system.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item border-b border-brand-silver">
+                                <button class="accordion-header flex justify-between items-center w-full py-4 text-left">
+                                    <span class="text-lg font-medium text-brand-charcoal">What happens if I forget to pay and leave?</span>
+                                    <button class="accordion-toggle"></button>
+                                </button>
+                                <div class="accordion-content">
+                                    <p class="pb-4 text-brand-slate">Because you are linked to a table, the app will know if you leave the restaurant's vicinity with an unpaid bill. We will send you a push notification reminding you to pay. Ultimately, the restaurant reserves all rights to handle unpaid checks as they normally would.</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    
+                    <div class="mt-12">
+                        <h3 class="text-brand-charcoal mb-6">For Restaurants</h3>
+                        <div class="space-y-4 accordion-container">
+                            
+                            <div class="accordion-item border-b border-brand-silver">
+                                <button class="accordion-header flex justify-between items-center w-full py-4 text-left">
+                                    <span class="text-lg font-medium text-brand-charcoal">My POS isn't listed. Can I still use EatGo?</span>
+                                    <button class="accordion-toggle"></button>
+                                </button>
+                                <div class="accordion-content">
+                                    <p class="pb-4 text-brand-slate">We are rapidly expanding our list of integration partners. Please <a href="#" data-navlink="contact" class="text-brand-coral underline">contact our team</a> to tell us which POS you use. We prioritise our roadmap based on demand.</p>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item border-b border-brand-silver">
+                                <button class="accordion-header flex justify-between items-center w-full py-4 text-left">
+                                    <span class="text-lg font-medium text-brand-charcoal">How do tips and service charges work?</span>
+                                    <button class="accordion-toggle"></button>
+                                </button>
+                                <div class="accordion-content">
+                                    <p class="pb-4 text-brand-slate">Service charge is configured based on your POS settings and displayed on the bill. Tips are collected in-app (with customisable presets) and passed 100% to your POS as a "Tip" payment type. This allows them to be processed through your existing payroll or tronc system. We do not take any fee from tips.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item border-b border-brand-silver">
+                                <button class="accordion-header flex justify-between items-center w-full py-4 text-left">
+                                    <span class="text-lg font-medium text-brand-charcoal">What if the guest's phone dies or the internet goes down?</span>
+                                    <button class="accordion-toggle"></button>
+                                </button>
+                                <div class="accordion-content">
+                                    <p class="pb-4 text-brand-slate">Your POS is always the source of truth. If a guest can't pay via the app for any reason, you simply revert to the old way: "Would you like to pay by card?" You can take their payment on your card machine, enter it into the POS, and EatGo will detect the payment and update the app for everyone else at the table.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item border-b border-brand-silver">
+                                <button class="accordion-header flex justify-between items-center w-full py-4 text-left">
+                                    <span class="text-lg font-medium text-brand-charcoal">How do voids/discounts/comps sync?</span>
+                                    <button class="accordion-toggle"></button>
+                                </button>
+                                <div class="accordion-content">
+                                    <p class="pb-4 text-brand-slate">Instantly. When your server applies a 50% discount or comps a starter on the till, our integration (via webhooks or polling) detects that change and immediately updates the bill on every connected guest's phone. This transparency builds trust and reduces disputes.</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    
+                    <div class="mt-12">
+                        <h3 class="text-brand-charcoal mb-6">For Partners</h3>
+                        <div class="space-y-4 accordion-container">
+                            
+                            <div class="accordion-item border-b border-brand-silver">
+                                <button class="accordion-header flex justify-between items-center w-full py-4 text-left">
+                                    <span class="text-lg font-medium text-brand-charcoal">How do we get our POS certified?</span>
+                                    <button class="accordion-toggle"></button>
+                                </button>
+                                <div class="accordion-content">
+                                    <p class="pb-4 text-brand-slate">Please <a href="#" data-navlink="contact" class="text-brand-coral underline">contact our partnerships team</a>. The first step is a technical discovery call to review your API documentation. We then provide access to our sandbox and a certification checklist covering the core flows (linking, order sync, payment, close).</p>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item border-b border-brand-silver">
+                                <button class="accordion-header flex justify-between items-center w-full py-4 text-left">
+                                    <span class="text-lg font-medium text-brand-charcoal">What's the commercial model for partners?</span>
+                                    <button class="accordion-toggle"></button>
+                                </button>
+                                <div class="accordion-content">
+                                    <p class="pb-4 text-brand-slate">We offer generous, multi-year referral and revenue-share agreements for POS partners who actively co-market EatGo to their customer base. We believe in a "win-win-win" model for us, our partners, and our mutual restaurant customers.</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            
+            <!-- Blog Post 1 Content -->
+            <article id="blog-post-1" class="blog-post-content hidden py-20 bg-white">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <a href="#" data-navlink="resources" class="text-brand-coral hover:underline">&larr; Back to Resources</a>
+                    <p class="text-base font-medium text-brand-coral mt-8">Guest Experience</p>
+                    <h1 class="mt-2 text-4xl">The Death of the Awkward Bill: Why Seamless Split Wins Guests Back</h1>
+                    <p class="mt-6 text-lg text-brand-slate">
+                        It’s the most predictable, and predictably awful, part of any group meal. The moment of social friction that ends an otherwise perfect evening.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        The plates are cleared, the conversation is winding down, and the hunt begins. Not for a dessert menu, but for the server's attention. Someone eventually makes eye contact, mimes writing in the air, and the 15-minute timer on the "awkward bill" begins.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        The bill arrives. One person grabs it. "What did everyone have?" Then, the negotiation: "Let's just split it." "But I only had a salad." "Okay, what's 12.5% of £18.50?"
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        This is the single biggest, most universal point of friction in the dining experience. And for decades, restaurants have simply accepted it as a cost of doing business. Staff are tied up acting as amateur accountants, tables are occupied by guests doing maths on their phones, and the final memory of the meal is one of mild frustration.
+                    </p>
+                    <h3 class="mt-10 text-brand-charcoal">QR Codes: The Solution That Wasn't</h3>
+                    <p class="mt-6 text-brand-slate">
+                        For a moment, it seemed QR codes would save us. "Pay at table! Just scan this!" But they introduced a new kind of friction. They cluttered up beautiful tables. They were often slow, linking to badly-designed web pages that demanded you create an account. They felt cheap.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        Worse, they were impersonal. They broke the magic of hospitality, reducing the entire service to a transaction. The server was bypassed, and the guest was left to navigate a clunky checkout flow designed for e-commerce, not a restaurant.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        The fundamental problem remained: the payment process was still a *separate, distinct, and awkward step* tacked onto the end of the meal.
+                    </p>
+                    <h3 class="mt-10 text-brand-charcoal">The Seamless Flow: Payment as part of the Experience</h3>
+                    <p class="mt-6 text-brand-slate">
+                        At EatGo, we started from a different premise: what if paying wasn't a separate step at all? What if it was just an invisible layer, available from the moment you sat down?
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        This is why we're obsessed with our "No-QR" Table-Select flow.
+                    </p>
+                    <ol class="mt-6 list-decimal list-inside text-brand-slate space-y-3">
+                        <li><strong>It's Authorised.</strong> When you select your table, a server *accepts* the connection on their till. This simple, human-in-the-loop step confirms you're at the right table and securely links you to the live check. It's a digital handshake.</li>
+                        <li><strong>It's Live.</strong> From that moment, the bill is on your phone. It's not a static "request to pay," it's a dynamic, live view of your order. When you order another drink, it appears. You are always in control, always informed.</li>
+                        <li><strong>It's Collaborative.</strong> Your friend joins, connects to the same table, and sees the same live bill. You can both see what's been ordered, what's been paid, and what's left.</li>
+                    </ol>
+                    <h3 class="mt-10 text-brand-charcoal">Smart Splitting Isn't Just "Splitting Evenly"</h3>
+                    <p class="mt-6 text-brand-slate">
+                        The real magic happens when it's time to pay. This is where the awkwardness truly dies.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        With EatGo, "splitting" isn't a single function. It's a flexible choice.
+                    </p>
+                    <ul class="mt-6 list-disc list-inside text-brand-slate space-y-3">
+                        <li><strong>Want to split evenly?</strong> Tap a button. Done.</li>
+                        <li><strong>Want to pay for just your items?</strong> Tap "Select Items." Claim your steak and your wine. The app automatically calculates your *exact* share of the bill, including your portion of the service charge. The non-drinker isn't forced to subsidise your Malbec.</li>
+                        <li><strong>Want to leave early?</strong> Select your items, pay, and walk out. The table's bill updates for everyone else. The server isn't interrupted.</li>
+                    </ul>
+                    <p class="mt-6 text-brand-slate">
+                        This one feature—Smart Split—wins guests back. It replaces a moment of friction with a moment of empowerment and fairness. The last memory of the meal is no longer "the awkward bill." It's "wow, that was easy."
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        For restaurants, the benefit is even clearer. The 15-minute "awkward bill" timer is gone. That table is cleared and reset 15 minutes faster. On a busy Friday, that's not just a nice-to-have. That's an entire extra seating. That's thousands of pounds in extra revenue.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        By killing the awkward bill, we give time back to staff, control back to guests, and revenue back to the restaurant. And that, we believe, is the future of hospitality.
+                    </p>
+                </div>
+            </article>
+
+            <!-- Blog Post 2 Content -->
+            <article id="blog-post-2" class="blog-post-content hidden py-20 bg-white">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <a href="#" data-navlink="resources" class="text-brand-coral hover:underline">&larr; Back to Resources</a>
+                    <p class="text-base font-medium text-brand-coral mt-8">Product Design</p>
+                    <h1 class="mt-2 text-4xl">Designing Rate My Water™: Honest Feedback without Awkwardness</h1>
+                    <p class="mt-6 text-lg text-brand-slate">
+                        Public reviews are broken. As a feedback mechanism for restaurants, they are almost useless.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        Think about it. A guest has a mediocre experience. The food was a bit cold, the server was rushed, their water glass sat empty. Do they:
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        a) Awkwardly confront the manager on their way out?
+                        <br>b) Say nothing, leave a 10% tip, and just never come back?
+                        <br>c) Go home and write a performative, angry 1-star review on a public forum?
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        The answer is almost always (b) or (c). The restaurant gets no actionable feedback. They either lose a customer forever (b) or get publicly shamed (c) for a problem they never knew they had.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        When we started designing EatGo, we knew we had to solve this. We needed a way to capture *honest, private, operational feedback* in the moment, without creating a new kind of awkwardness.
+                    </p>
+                    <h3 class="mt-10 text-brand-charcoal">The Problem with "How was everything?"</h3>
+                    <p class="mt-6 text-brand-slate">
+                        The classic "check back" is well-intentioned, but it's a social script. The server asks, "How is everything?" The guest, even if their steak is overcooked, will almost always smile and say, "Great, thanks!"
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        No one wants a confrontation. They want to enjoy their meal.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        Equally, asking for feedback *after* payment, on a card machine prompt ("Rate your experience 1-5"), is too late and too vague. A "3" is meaningless. What was a 3? The food? The music? The service?
+                    </p>
+                    <h3 class="mt-10 text-brand-charcoal">Introducing "Rate My Water™"</h3>
+                    <p class="mt-6 text-brand-slate">
+                        We developed a new concept: "Rate My Water™".
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        It's a small, private feedback card that appears in the EatGo app right after a guest has paid. It's not a star rating. It's not a public comment. It's a set of simple, binary, operational questions:
+                    </p>
+                    <ul class="mt-6 list-disc list-inside text-brand-slate space-y-3">
+                        <li>Water: [👍] [👎]</li>
+                        <li>Wait Time: [👍] [👎]</li>
+                        <li>Friendliness: [👍] [👎]</li>
+                        <li>Food Temp: [👍] [👎]</li>
+                        <li>Cleanliness: [👍] [👎]</li>
+                    </ul>
+                    <p class="mt-6 text-brand-slate">
+                        That's it. It takes two seconds. It's anonymous by default (though a guest can choose to attach their name). This data is *not* for public consumption. It feeds directly and only into the restaurant's private GM dashboard.
+                    </p>
+                    <h3 class="mt-10 text-brand-charcoal">Why "Rate My Water"?</h3>
+                    <p class="mt-6 text-brand-slate">
+                        We chose the name deliberately. "Rating water" is a proxy for *attentiveness*.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        If a table's water glasses are consistently full, it's a very strong signal that the FOH team is present, aware, and on top of their section. If a table's "Water" rating is consistently [👎], it's a direct, actionable signal for the manager: "Section 3 is being missed."
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        The other items are just as operational. "Food Temp" isn't a review of the chef's recipe. It's a measure of the pass. If "Food Temp" dips between 8:00 and 8:30pm every Friday, you don't have a food problem—you have a "food-runner-stuck-at-the-till" problem.
+                    </s_p>
+                    <h3 class="mt-10 text-brand-charcoal">The Result: Actionable Insights, Not Vague Reviews</h3>
+                    <p class="mt-6 text-brand-slate">
+                        By making the feedback private, simple, and operational, we remove the "awkwardness" barrier. Guests are far more likely to give an honest, quick [👎] on "Wait Time" than they are to write a public essay about it.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        This gives the restaurant a real-time sentiment score for their service. The GM can see, "Last night, 95% of guests were happy with Friendliness, but 30% had a problem with Food Temp."
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        That's not a "review." That's a diagnostic tool. It's the feedback you *would* get if you could ask every guest, privately, "Honestly, what's one small thing we could have done better?"
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        It solves the problem, closes the loop, and helps restaurants fix the small issues before they ever become 1-star reviews.
+                    </s_p>
+                </div>
+            </article>
+            
+            <!-- Blog Post 3 Content -->
+            <article id="blog-post-3" class="blog-post-content hidden py-20 bg-white">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <a href="#" data-navlink="resources" class="text-brand-coral hover:underline">&larr; Back to Resources</a>
+                    <p class="text-base font-medium text-brand-coral mt-8">Restaurant Ops</p>
+                    <h1 class="mt-2 text-4xl">From Covers to Insights: Turning Tables into Data</h1>
+                    <p class="mt-6 text-lg text-brand-slate">
+                        For most of history, a restaurant table has been a black box. Guests sit, they order, they eat, they pay, they leave.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        Your Point of Sale (POS) system opened that box a little. It tells you *what* you sold. You know you sold 80 steaks and 40 bottles of Malbec. You know your total revenue was £X and your average spend was £Y. This is financial data. It's essential, but it's an incomplete story.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        Your POS can't tell you:
+                    </p>
+                    <ul class="mt-6 list-disc list-inside text-brand-slate space-y-3">
+                        <li>How long did table 12 *really* wait to pay after they were done? (Dwell time)</li>
+                        <li>What percentage of your 4-tops split the bill? (Social dining trends)</li>
+                        <li>How did guests *feel* about the service, privately? (Guest sentiment)</li>
+                        <li>Which diner is a high-value regular vs. a first-timer? (Loyalty)</li>
+                    </ul>
+                    <p class="mt-6 text-brand-slate">
+                        To get these answers, managers have to rely on "vibes"—walking the floor, watching the team. But you can't be everywhere at once.
+                    </p>
+                    <h3 class="mt-10 text-brand-charcoal">The EatGo Connection Unlocks Operational Data</h3>
+                    <p class="mt-6 text-brand-slate">
+                        Because EatGo creates a digital, real-time link between the guest and the till, it turns the "table" from a black box into a source of live operational data.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        The moment a guest's app links to a check, a new set of data points begins. This data, when aggregated and anonymised in your EatGo dashboard, gives you a second set of books: your *Operational Ledger*.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        Here's what you can suddenly see:
+                    </p>
+                    <h4 class="mt-8 font-semibold text-brand-charcoal">1. True Dwell Time (Dine vs. Wait)</h4>
+                    <p class="mt-4 text-brand-slate">
+                        We can't see when a guest *finishes* eating. But we can see when the last item was added to their bill, and we can see when they paid. That gap—the "bill-to-pay" gap—is your single biggest efficiency killer.
+                    </p>
+                    <p class="mt-4 text-brand-slate">
+                        Your dashboard can show you: "On average, guests wait 12 minutes to pay after their last order." With EatGo, that drops to 1-2 minutes. You can now quantify the time (and revenue) you're clawing back.
+                    </p>
+                    
+                    <h4 class="mt-8 font-semibold text-brand-charcoal">2. The Split-Bill Ratio</h4>
+                    <p class="mt-4 text-brand-slate">
+                        How much of your revenue comes from group dining? Your dashboard can show you: "Last night, 45% of all bills were split, and 80% of those were split by item."
+                    </p>
+                    <p class="mt-4 text-brand-slate">
+                        This is a powerful insight. It proves the value of the Smart Split feature and tells you your clientele is highly social. It might even inform your menu design ("Are we offering enough sharing plates?").
+                    </p>
+
+                    <h4 class="mt-8 font-semibold text-brand-charcoal">3. Live Sentiment Score</h4>
+                    <p class="mt-4 text-brand-slate">
+                        The "Rate My Water™" feedback data aggregates into a live sentiment score for your venue. You can see, hour by hour, how your service is performing.
+                    </p>
+                    <p class="mt-4 text-brand-slate">
+                        "Sentiment dipped 20% between 8pm and 9pm, driven by [Wait Time] complaints." This isn't a bad review; it's a signal that your 8pm rush is overwhelming your team. It's a data point you can use to adjust staffing.
+                    </p>
+                    
+                    <h4 class="mt-8 font-semibold text-brand-charcoal">4. Loyalty & Return Rate</h4>
+                    <p class="mt-4 text-brand-slate">
+                        Your POS sees transactions. EatGo sees *guests*. Our loyalty engine tracks repeat visits automatically.
+                    </s_p>
+                    <p class="mt-4 text-brand-slate">
+                        You can finally answer: "What's our true customer return rate? How many of last month's diners came back this month?" You can see the direct impact of your loyalty perks ("Our 'Free Dessert' perk has a 40% redemption rate") and prove the ROI of the programme.
+                    </p>
+                    <h3 class="mt-10 text-brand-charcoal">Data for Decisions, Not Just Reports</h3>
+                    <p class="mt-6 text-brand-slate">
+                        This isn't data for data's sake. It's data for decisions.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        When you combine your POS financial data (the *what*) with EatGo's operational data (the *how* and *why*), you get a complete picture of your restaurant's health. You can stop managing by "vibe" and start optimising based on real-time, actionable insights. You're no longer just counting covers; you're understanding them.
+                    </p>
+                </div>
+            </article>
+            
+            <!-- Guide 1 Content -->
+            <article id="guide-launch" class="blog-post-content hidden py-20 bg-white">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <a href="#" data-navlink="resources" class="text-brand-coral hover:underline">&larr; Back to Resources</a>
+                    <p class="text-base font-medium text-brand-coral mt-8">Restaurant Playbook</p>
+                    <h1 class="mt-2 text-4xl">Guide: The EatGo Launch Playbook for Restaurants</h1>
+                    <p class="mt-6 text-lg text-brand-slate">
+                        You've signed up for EatGo. Welcome! You're about to eliminate your biggest operational bottleneck. A successful launch is all about a smooth technical setup and a confident team.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        This playbook will walk you through the entire process, from configuration to your first live service.
+                    </p>
+                    
+                    <h3 class="mt-10 text-brand-charcoal">Phase 1: Configuration (The "Before" Checklist)</h3>
+                    <p class="mt-6 text-brand-slate">This is done in your EatGo dashboard with your Onboarding Manager.</p>
+                    <ul class="mt-6 list-disc list-inside text-brand-slate space-y-3">
+                        <li><strong>[ ] Authorise POS Integration:</strong> Securely link EatGo to your POS system (e.g., Lightspeed) with one click.</li>
+                        <li><strong>[ ] Sync Menu & Tables:</strong> Run the first sync to pull your menu items, modifiers, and table map into EatGo.</li>
+                        <li><strong>[ ] Configure Payments:</strong> Connect your Stripe or Adyen account so you can get paid.</li>
+                        <li><strong>[ ] Set Service & Tips:</strong>
+                            <ul>
+                                <li>- Confirm your default service charge (e.g., 12.5% auto-applied, or optional).</li>
+                                <li>- Set your three tip presets (e.g., 10%, 12.5%, 15%).</li>
+                            </ul>
+                        </li>
+                        <li><strong>[ ] Set Loyalty Rules (Growth Plan):</strong>
+                            <ul>
+                                <li>- Confirm your tiers (e.g., Silver, Gold, Platinum).</li>
+                                <li>- Define the perks for each tier (e.g., "Gold = 1x Free Coffee").</li>
+                            </ul>
+                        </li>
+                        <li><strong>[ ] Review "Rate My Water™" Questions:</strong> Confirm the default 5 feedback points (Water, Wait Time, etc.).</li>
+                    </ul>
+                    
+                    <h3 class="mt-10 text-brand-charcoal">Phase 2: Staff Training (The 15-Minute Briefing)</h3>
+                    <p class="mt-6 text-brand-slate">
+                        This is the most important part, and it's also the easiest. Hold a 15-minute pre-shift briefing with your FOH team.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        <strong>Key Message:</strong> "Our job isn't changing. It's getting easier. We are *not* being replaced. We are being given more time to focus on service, not payments."
+                    </p>
+                    
+                    <h4 class="mt-8 font-semibold text-brand-charcoal">The "What's New" Script:</h4>
+                    <blockquote class="mt-4 p-4 bg-brand-offwhite border-l-4 border-brand-coral">
+                        <p class="text-brand-slate">
+                            "Team, today we're launching EatGo. It lets guests pay from their phones, which means you'll spend way less time running card machines and splitting bills."
+                        </p>
+                        <p class="mt-4 text-brand-slate">
+                            <strong>1. How it works:</strong> Guests will tap their table in an app. You will see a prompt on the till, right here. It will say: "Guest at Table 12 requests EatGo."
+                        </p>
+                        <p class="mt-4 text-brand-slate">
+                            <strong>2. Your ONLY job:</strong> Look at Table 12, confirm it's the right people, and tap <strong>[Accept]</strong>. That's it.
+                        </p>
+                        <p class="mt-4 text-brand-slate">
+                            <strong>3. After that:</strong> You just take their orders on the till like normal. They see the bill live on their phones.
+                        </p>
+                        <p class="mt-4 text-brand-slate">
+                            <strong>4. Getting paid:</strong> When they pay on their phone, the check will <strong>close itself</strong> on the till. The tip is included. You don't have to do anything. The table will update, and you just need to clear it.
+                        </p>
+                    </blockquote>
+
+                    <h4 class="mt-8 font-semibold text-brand-charcoal">Your Team's FAQs:</h4>
+                    <ul class="mt-6 list-disc list-inside text-brand-slate space-y-3">
+                        <li><strong>What about my tips?</strong> "All tips from the app go 100% into our normal tronc/payroll system. In fact, digital tips are almost always higher."</li>
+                        <li><strong>What if they want to pay by card?</strong> "No problem. Just take their payment on the card machine like you always have. The app will update for everyone else."</li>
+                        <li><strong>What if I hit 'Decline' by accident?</strong> "Don't worry. Just tell the guest to try connecting again. It will re-send the prompt."</li>
+                    </ul>
+
+                    <h3 class="mt-10 text-brand-charcoal">Phase 3: Go-Live Day</h3>
+                    <p class="mt-6 text-brand-slate">
+                        This is the fun part.
+                    </p>
+                    <ul class="mt-6 list-disc list-inside text-brand-slate space-y-3">
+                        <li><strong>[ ] Place your signage:</strong> Put the small, elegant "EatGo Supported Here" sign at your host stand and/or a small tent card on each table. <strong>Do not use QR codes.</strong> Part of the magic is the clean, premium feel.</li>
+                        <li><strong>[ ] Host/Maître d' Script:</strong> When seating guests, have your host say: "Just to let you know, you can see your live bill, split, and pay whenever you're ready on the EatGo app."</li>
+                        <li><strong>[ ] Monitor the Dashboard:</strong> Keep your new EatGo GM dashboard open. Watch the first few tables connect, pay, and close. Celebrate with your team!</li>
+                        <li><strong>[ ] Check Table-Turn Maths:</strong> At the end of your first busy night, check your "bill-to-pay" gap in the dashboard. You'll be amazed at how much time you've saved.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- Guide 2 Content -->
+            <article id="guide-splitting" class="blog-post-content hidden py-20 bg-white">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <a href="#" data-navlink="resources" class="text-brand-coral hover:underline">&larr; Back to Resources</a>
+                    <p class="text-base font-medium text-brand-coral mt-8">Restaurant Playbook</p>
+                    <h1 class="mt-2 text-4xl">Guide: Bill Splitting without Chaos (FOH Best Practices)</h1>
+                    <p class="mt-6 text-lg text-brand-slate">
+                        Splitting the bill is the #1 source of friction for FOH staff. It’s chaotic, prone to error, and stressful.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        Digitising this process with EatGo removes 90% of the chaos. But it's important to understand *how* it works so your team can answer guest questions confidently.
+                    </p>
+                    
+                    <h3 class="mt-10 text-brand-charcoal">The Old Way: The Problem with Splitting</h3>
+                    <p class="mt-6 text-brand-slate">
+                        Previously, you had two bad options:
+                    </p>
+                    <ol class="mt-6 list-decimal list-inside text-brand-slate space-y-3">
+                        <li><strong>Split Evenly:</strong> Fast for you, but unfair for the guests. The salad-eater subsidises the steak-eater.</li>
+                        <li><strong>Split by Item:</strong> Fair for the guests, but a nightmare for you. It means 10 minutes at the till, tapping items one by one, creating sub-checks, and taking 4-5 separate card payments. All while other tables are waiting.</li>
+                    </ol>
+                    
+                    <h3 class="mt-10 text-brand-charcoal">The EatGo Way: Guest-Led Splitting</h3>
+                    <p class="mt-6 text-brand-slate">
+                        With EatGo, you are no longer the accountant. The app empowers guests to do it themselves, fairly and instantly.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        When a group connects to a table, they all see the same bill. The app gives them three choices:
+                    </p>
+                    <ul class="mt-6 list-disc list-inside text-brand-slate space-y-3">
+                        <li><strong>Pay Full Bill:</strong> One person pays for everyone.</li>
+                        <li><strong>Split Evenly:</strong> The app divides the total (bill + service) by the number of people.</li>
+                        <li><strong>Select Items:</strong> Each guest taps the items they consumed.</li>
+                    </ul>
+                    
+                    <h3 class="mt-10 text-brand-charcoal">The Secret Weapon: The Auto-Service-Charge Divisor</h3>
+                    <p class="mt-6 text-brand-slate">
+                        This is the most important part for fairness.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        Let's say the bill is £100 + £12.50 service (12.5%).
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        Guest A (Alex) had a £20 steak.
+                        <br>
+                        Guest B (Beth) had a £60 bottle of wine.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        When Alex selects his steak, the app *does not* just show him £20. It calculates his *proportional share* of the service charge.
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        <strong>Alex's Share:</strong> £20 (Steak) + 12.5% of £20 = <strong>£22.50</strong>
+                        <br>
+                        <strong>Beth's Share:</strong> £60 (Wine) + 12.5% of £60 = <strong>£67.50</strong>
+                    </p>
+                    <p class="mt-6 text-brand-slate">
+                        This is automatically, instantly, and fairly calculated. No more debates. No more "I'm not paying service on *your* wine." The app enforces fairness, which removes the social awkwardness.
+                    </p>
+
+                    <h3 class="mt-10 text-brand-charcoal">Handling Common Scenarios (Staff Scripts)</h3>
+                    <p class="mt-6 text-brand-slate">
+                        Your team just needs to be able to guide the guest.
+                    </p>
+                    
+                    <h4 class="mt-8 font-semibold text-brand-charcoal">Scenario: "We want to split a bottle of wine."</h4>
+                    <p class="mt-4 text-brand-slate">
+                        <strong>Script:</strong> "No problem. When you get to the payment screen, you'll see the bottle of wine. You can both
